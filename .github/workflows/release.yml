@@ -93,30 +93,28 @@ jobs:
 
           ### macOS — app is unsigned / 应用未签名
 
-          The macOS build is **not code-signed or notarized**, so Gatekeeper
-          will warn on first launch. To open it:
+          The macOS build is **not Developer ID signed or notarized**. Download
+          only from this repository, verify the version and architecture, and
+          compare the file's SHA-256 with the release asset digest when available.
+          A matching hash checks file identity, not safety or developer trust.
 
-          - Remove the quarantine flag in Terminal:
-            `xattr -dr com.apple.quarantine /Applications/Portreaper.app`
-          - For a developer-verification warning, use **System Settings →
-            Privacy & Security → Open Anyway**.
-          - On **macOS 14 and earlier only**, right-click (or Control-click)
-            the app → **Open** → **Open**. macOS 15 removed this bypass.
+          A damaged/modified or malware warning is not the same as an unidentified
+          developer warning. Stop on damage or malware warnings, obtain a fresh
+          official copy, and contact the maintainer if the warning persists.
+          Do not remove quarantine attributes or disable Gatekeeper to bypass it.
+          For an unidentified-developer warning, consult [Apple's guidance](https://support.apple.com/en-us/102445)
+          only after verifying the source and deciding to trust the app.
+          Wait for a signed, notarized release if you require Apple verification.
 
-          If macOS says the app "is damaged and can't be opened", this is
-          the unsigned-app Gatekeeper block, not a corrupt download. Use the
-          Terminal command above.
+          macOS 版本**尚未经过 Developer ID 签名和公证**。仅从本仓库下载，
+          核实版本与芯片架构，并在提供摘要时核对文件 SHA-256。摘要一致只确认
+          文件身份，不代表应用安全或开发者可信。
 
-          macOS 版本**未签名、未公证**，首次打开会被 Gatekeeper 拦截。可以：
-
-          - 在终端中移除隔离属性：
-            `xattr -dr com.apple.quarantine /Applications/Portreaper.app`
-          - 若提示无法验证开发者，打开 **系统设置 → 隐私与安全性 → 仍要打开**。
-          - **仅 macOS 14 及以前**，可右键（或按住 Control 点击）应用 →
-            **打开** → **打开**；macOS 15 已移除此旁路。
-
-          若提示「已损坏，无法打开」，这是未签名应用的 Gatekeeper 拦截，
-          并非下载文件损坏，请使用上面的终端命令。
+          「已损坏／被修改／将损坏电脑」不能当作普通的开发者验证提示。
+          请停止打开，重新下载官方副本；警告持续时联系维护者。不要移除隔离
+          属性或关闭 Gatekeeper 来规避。对于无法验证开发者的提示，仅在核实
+          来源并自行决定信任后参考 [Apple 指引](https://support.apple.com/zh-cn/102445)。
+          需要 Apple 验证版本的用户，请等待签名与公证版本。
 
           <!-- WINDOWS-EXPERIMENTAL: de-experimental checklist anchor — when
                Windows passes manual QA (docs/TESTING-WINDOWS.md), delete from
@@ -277,14 +275,8 @@ jobs:
       # NOTE (removed in v0.10.3): the dmg used to be post-processed here to inject
       # a `Remove-Quarantine.command` helper. Dropped because it could no longer
       # work for the users it existed for. The helper carries the same quarantine
-      # flag as the app, so double-clicking it is SIGKILLed by Gatekeeper; Apple
-      # removed the right-click → Open bypass in macOS 15, leaving "approve it in
-      # System Settings → Privacy & Security" as the only way to run it — which is
-      # the exact same procedure as approving the app itself. It saved nobody a
-      # step and cost a confusing detour (observed on macOS 26.5: helper killed,
-      # user assumed it had run, app then reported "damaged"). Until the app is
-      # Developer ID signed + notarized, `xattr -dr com.apple.quarantine` is the
-      # documented route — see README / the website install section.
+      # flag as the app. Do not ship a helper that weakens quarantine protection;
+      # follow the source/integrity and warning-specific guidance above instead.
 
       # portreaper-cli — the engine's process boundary, consumed by the Raycast
       # extension (and any script). It ships as its OWN release asset rather than

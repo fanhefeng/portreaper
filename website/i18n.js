@@ -64,17 +64,18 @@ window.I18N = {
       '每次发布都会附带 <code>portreaper-cli</code>（macOS arm64 / x64、Windows x64）—— 与桌面端共用同一个判定引擎和同一份收藏白名单：在终端里点的 ★，桌面端下一次扫描就认。默认打印可读表格，<code>--json</code> 供脚本消费。在 <a href="https://github.com/fanhefeng/portreaper/releases/latest" rel="noopener">Releases</a> 里下载。',
 
     "install.title": "安装与首次启动",
-    "install.lead": "应用未经签名公证。下面是绕过系统拦截的标准步骤。",
+    "install.lead":
+      "macOS 版本尚未经过 Developer ID 签名和公证。先核实来源与完整性，再判断系统警告。",
     "install.tab.mac": "macOS",
     "install.tab.win": "Windows",
     "install.mac.s1":
-      "打开下载的 <code>.dmg</code>，把 Portreaper 拖入「应用程序」后再打开 —— 不要直接在 dmg 里双击运行（会触发 App Translocation，下面的步骤会失效）。",
+      '仅从本仓库的 <a href="https://github.com/fanhefeng/portreaper/releases/latest" rel="noopener">GitHub Releases</a> 下载，确认版本与 Mac 芯片架构；不要使用来源不明的镜像或安装包。',
     "install.mac.s2":
-      "首次打开若提示「无法验证开发者」：前往「系统设置 → 隐私与安全性」，点最下方的「仍要打开」。",
+      "若发布资产提供 SHA-256 摘要，请与下载文件核对。摘要一致只能确认文件身份，不代表应用安全；无法确认来源或完整性时，停止并联系维护者。",
     "install.mac.s3":
-      "或者在「应用程序」里 <strong>右键 → 打开</strong>，在弹窗里再次确认「打开」（仅 macOS 14 及以前；macOS 15 起 Apple 已移除右键旁路，请用上一步的「仍要打开」）。",
+      '「无法验证开发者／无法检查恶意软件」不等于「已损坏」。仅在核实来源并自行决定信任后，参考 <a href="https://support.apple.com/zh-cn/102445" rel="noopener">Apple 的安全打开指引</a>。单个应用的放行属于安全例外，不是安全认证。',
     "install.mac.s4":
-      "若提示的是「<strong>已损坏，无法打开</strong>」，这是 Gatekeeper 针对未签名 App 的另一种报错 —— <strong>App 本身并没有损坏</strong>。此时「仍要打开」常常不出现、右键打开也无效，唯一可靠的解法是在终端里去掉隔离属性（不受 macOS 版本影响）：",
+      "若提示「<strong>已损坏、被修改或将损坏电脑</strong>」，请停止打开，重新从官方发布页下载；仍有警告时联系维护者。<strong>不要移除隔离属性或关闭 Gatekeeper 来规避。</strong>需要 Apple 验证版本的用户，请等待签名与公证版本。",
     "install.copy": "复制",
     "install.copyAria": "复制命令",
     "showcase.screenshotAlt": "Portreaper 主界面截图",
@@ -157,17 +158,17 @@ window.I18N = {
 
     "install.title": "Install & first launch",
     "install.lead":
-      "The app is unsigned. Here are the standard steps to get past the OS gatekeeper.",
+      "The macOS build is not Developer ID signed or notarized. Verify its source and integrity before interpreting a warning.",
     "install.tab.mac": "macOS",
     "install.tab.win": "Windows",
     "install.mac.s1":
-      "Open the downloaded <code>.dmg</code>, drag Portreaper into Applications, and launch it from there — don't run it straight from the dmg (that triggers App Translocation and the steps below won't stick).",
+      'Download only from this repository’s <a href="https://github.com/fanhefeng/portreaper/releases/latest" rel="noopener">GitHub Releases</a>. Confirm the version and Mac architecture; avoid unknown mirrors or installers.',
     "install.mac.s2":
-      "If the first launch says “cannot verify the developer”: go to System Settings → Privacy & Security and click “Open Anyway” at the bottom.",
+      "Compare the download’s SHA-256 with the release asset digest when available. A match checks file identity, not safety. If its source or integrity cannot be verified, stop and contact the maintainer.",
     "install.mac.s3":
-      "Or in Applications, <strong>right-click → Open</strong> and confirm “Open” in the dialog (macOS 14 and earlier only — macOS 15 removed this bypass; use “Open Anyway” from the previous step instead).",
+      'An unidentified-developer or notarization warning is not the same as “damaged.” Only after verifying the source and choosing to trust the app, consult <a href="https://support.apple.com/en-us/102445" rel="noopener">Apple’s safe-opening guidance</a>. A per-app exception is not a safety certification.',
     "install.mac.s4":
-      "If it instead says the app is <strong>“damaged and can't be opened”</strong>, <strong>the app is not actually corrupt</strong> — that is the unsigned-app variant of the Gatekeeper block. “Open Anyway” often doesn't appear and right-click → Open won't help either; the only reliable fix is to strip the quarantine flag in Terminal (unaffected by macOS version):",
+      "If macOS reports the app is <strong>damaged, modified, or will damage your computer</strong>, stop. Download a fresh official copy and contact the maintainer if the warning persists. <strong>Do not remove quarantine attributes or disable Gatekeeper.</strong> Wait for a signed, notarized release if you require Apple verification.",
     "install.copy": "Copy",
     "install.copyAria": "Copy command",
     "showcase.screenshotAlt": "Screenshot of the Portreaper main window",

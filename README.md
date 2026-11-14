@@ -39,22 +39,13 @@ Stable direct links (always point at the latest release):
 
 #### Opening an unsigned build
 
-Releases are **not code-signed yet**, so the OS will warn you. This is expected.
+The macOS release is **not Developer ID signed or notarized**. This does not establish whether a particular download is safe.
 
-**macOS (Gatekeeper).** Drag Portreaper into `/Applications` **first** and launch it from there — running it straight from the mounted `.dmg` triggers App Translocation (the app runs from a random read-only path) and the steps below won't stick. Then:
+**Before opening:** download only from this repository's [GitHub Releases](https://github.com/fanhefeng/portreaper/releases/latest), confirm the version and Mac architecture, and compare the downloaded file's SHA-256 with the release asset digest when available. A matching hash checks file identity, not developer trust or absence of malware. If the source or integrity cannot be verified, stop and contact the maintainer.
 
-1. Try to open it once (it gets blocked).
-2. Open **System Settings → Privacy & Security**, scroll down, and click **"Open Anyway"** next to the Portreaper notice.
+**macOS warnings are not interchangeable.** An unidentified-developer or notarization warning is different from “damaged” or “will damage your computer.” For the former, only after you have verified the source and chosen to trust the app, consult [Apple's safe-opening guidance](https://support.apple.com/en-us/102445) for the per-app option available on your Mac. It is a security exception, not a verification of the app.
 
-Alternatives if that does not appear:
-
-- Strip the quarantine flag from a terminal — the most reliable route, and the only one unaffected by macOS version:
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/Portreaper.app
-  ```
-- Right-click the app → **Open** → confirm in the dialog — **macOS 14 and earlier only**, Apple removed this bypass in macOS 15.
-
-> **If macOS says Portreaper "is damaged and can't be opened"** (instead of the developer-verification notice), that is the *unsigned-app* variant of the Gatekeeper block — the app is not actually corrupt. "Open Anyway" and right-click → Open do **not** help here; the `xattr` command above is the fix.
+**If macOS reports that the app is damaged, modified, or will damage your computer, do not assume the warning is harmless.** Stop, obtain a fresh copy from the official release, and contact the maintainer if the warning persists. Do not remove quarantine attributes or disable Gatekeeper to work around it. Users who require an Apple-verified release should wait for Developer ID signing and notarization.
 
 **Windows (SmartScreen).** Run the installer; on the blue "Windows protected your PC" screen click **More info → Run anyway**. Because Portreaper terminates other processes, some antivirus / EDR products may flag it — allow it if you trust the source.
 
@@ -194,22 +185,13 @@ Portreaper **不是**通用的端口查看器。它常驻托盘，每隔两秒�
 
 #### 打开未签名的版本
 
-发布包**目前尚未做代码签名**，系统会弹出警告，这是正常现象。
+macOS 发布包**尚未经过 Developer ID 签名和公证**；这不能证明某份下载文件安全。
 
-**macOS（Gatekeeper）。** 请**先**把 Portreaper 拖进「应用程序」(`/Applications`) 再打开 —— 不要直接在挂载的 `.dmg` 里双击运行，那会触发 App Translocation（系统把 App 拷到随机只读路径执行），导致下面的步骤全部失效。然后：
+**打开前先核实：**仅从本仓库的 [GitHub Releases](https://github.com/fanhefeng/portreaper/releases/latest) 下载，确认版本与 Mac 芯片架构，并在提供摘要时，将下载文件的 SHA-256 与发布资产摘要比较。摘要一致只能核对文件身份，不代表开发者可信或不存在恶意代码。无法确认来源或完整性时，请停止并联系维护者。
 
-1. 先双击打开一次（会被拦截）。
-2. 打开「**系统设置 → 隐私与安全性**」，向下滚动，在 Portreaper 的提示旁点击「**仍要打开**」。
+**区分不同警告。**「无法验证开发者／无法检查恶意软件」与「已损坏／将损坏你的电脑」不是同一类提示。对于前者，仅在核实来源且自行决定信任应用后，参考 [Apple 的安全打开指引](https://support.apple.com/zh-cn/102445)，了解当前系统提供的单个应用选项。这是安全例外，不是系统验证了应用安全。
 
-如果上面那个按钮没出现，可改用：
-
-- 在终端里去掉隔离属性 —— 最可靠，也是唯一不受 macOS 版本影响的一条：
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/Portreaper.app
-  ```
-- 右键点击 App →「**打开**」→ 在弹窗里确认 —— **仅 macOS 14 及以前有效**，macOS 15 起 Apple 已移除该旁路。
-
-> **如果系统提示的是「已损坏，无法打开」**（而不是「无法验证开发者」），这是 Gatekeeper 针对**未签名 App** 的另一种报错，**App 本身并没有损坏**。此时「仍要打开」和右键打开都**没用**，只有上面那条 `xattr` 命令能解决。
+**若提示已损坏、被修改或将损坏电脑，不要将其当作无害误报。**停止打开，从官方发布页重新下载；仍有警告时联系维护者。不要通过移除隔离属性或关闭 Gatekeeper 来规避。需要 Apple 验证版本的用户，请等待 Developer ID 签名与公证版本。
 
 **Windows（SmartScreen）。** 运行安装程序，在蓝色的「Windows 已保护你的电脑」界面点击「**更多信息 → 仍要运行**」。由于 Portreaper 会终止其他进程，部分杀毒 / EDR 软件可能将其标记为可疑 —— 若你信任来源，请放行。
 

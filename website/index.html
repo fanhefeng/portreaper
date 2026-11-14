@@ -418,7 +418,7 @@
         <div class="container">
           <h2 id="install-title" class="section-title" data-i18n="install.title">安装与首次启动</h2>
           <p class="section-lead" data-i18n="install.lead">
-            应用未经签名公证。下面是绕过系统拦截的标准步骤。
+            macOS 版本尚未经过 Developer ID 签名和公证。先核实来源与完整性，再判断系统警告。
           </p>
 
           <div
@@ -453,38 +453,28 @@
           <div class="tab-panel is-active" id="panel-mac" role="tabpanel" aria-labelledby="tab-mac">
             <ol class="steps">
               <li data-i18n="install.mac.s1">
-                打开下载的 <code>.dmg</code>，把 Portreaper 拖入「应用程序」后再打开 —— 不要直接在
-                dmg 里双击运行（会触发 App Translocation，下面的步骤会失效）。
+                仅从本仓库的
+                <a href="https://github.com/fanhefeng/portreaper/releases/latest" rel="noopener"
+                  >GitHub Releases</a
+                >
+                下载，确认版本与 Mac 芯片架构；不要使用来源不明的镜像或安装包。
               </li>
               <li data-i18n="install.mac.s2">
-                首次打开若提示「无法验证开发者」：前往「系统设置 →
-                隐私与安全性」，点最下方的「仍要打开」。
+                若发布资产提供 SHA-256
+                摘要，请与下载文件核对。摘要一致只能确认文件身份，不代表应用安全；无法确认来源或完整性时，停止并联系维护者。
               </li>
               <li data-i18n="install.mac.s3">
-                或者在「应用程序」里 <strong>右键 → 打开</strong>，在弹窗里再次确认「打开」（仅
-                macOS 14 及以前；macOS 15 起 Apple 已移除右键旁路，请用上一步的「仍要打开」）。
+                「无法验证开发者／无法检查恶意软件」不等于「已损坏」。仅在核实来源并自行决定信任后，参考
+                <a href="https://support.apple.com/zh-cn/102445" rel="noopener"
+                  >Apple 的安全打开指引</a
+                >。单个应用的放行属于安全例外，不是安全认证。
               </li>
               <li data-i18n="install.mac.s4">
-                若提示的是「<strong>已损坏，无法打开</strong>」，这是 Gatekeeper 针对未签名 App
-                的另一种报错 —— <strong>App 本身并没有损坏</strong>。此时「仍要打开」常常不出现、
-                右键打开也无效，唯一可靠的解法是在终端里去掉隔离属性（不受 macOS 版本影响）：
+                若提示「<strong>已损坏、被修改或将损坏电脑</strong>」，请停止打开，重新从官方发布页下载；仍有警告时联系维护者。<strong
+                  >不要移除隔离属性或关闭 Gatekeeper 来规避。</strong
+                >需要 Apple 验证版本的用户，请等待签名与公证版本。
               </li>
             </ol>
-            <div class="code-block">
-              <code class="mono" id="xattr-cmd"
-                >xattr -dr com.apple.quarantine /Applications/Portreaper.app</code
-              >
-              <button
-                class="copy-btn"
-                type="button"
-                data-copy-target="xattr-cmd"
-                data-i18n="install.copy"
-                data-i18n-aria="install.copyAria"
-                aria-label="复制命令"
-              >
-                复制
-              </button>
-            </div>
           </div>
 
           <div class="tab-panel" id="panel-win" role="tabpanel" aria-labelledby="tab-win" hidden>
