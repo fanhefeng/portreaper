@@ -1,6 +1,12 @@
 /* Portreaper site — i18n dictionary. zh default, en toggle. */
 window.I18N = {
   zh: {
+    "film.launch": "发布短片",
+    "film.demo": "产品演示",
+    "film.demoSummary": "查看占用 3000 端口的开发进程，检查启动来源，然后确认终止。",
+    "film.english": "英语 · 英文字幕",
+    "film.watch": "播放",
+    "film.close": "关闭",
     "meta.title": "Portreaper · 收割端口上的僵尸进程",
     "meta.description":
       "Portreaper —— 一个 macOS / Windows 桌面托盘工具，找出占用 TCP 端口的进程，精准识别并清扫孤儿 dev-server 僵尸进程。",
@@ -19,7 +25,7 @@ window.I18N = {
     "hero.tagline": "收割端口上的僵尸进程。",
     "hero.sub":
       "找出谁在占用端口，看清是谁拉起的，然后一键终结那些父进程已死、却还赖在端口上的孤儿 dev-server。",
-    "hero.allReleases": "查看全部版本 →",
+    "hero.allReleases": "查看全部版本",
 
     "dl.macArm": "Apple Silicon · .dmg",
     "dl.macIntel": "Intel · .dmg",
@@ -96,6 +102,13 @@ window.I18N = {
   },
 
   en: {
+    "film.launch": "Launch film",
+    "film.demo": "Product demo",
+    "film.demoSummary":
+      "See what holds port 3000, inspect its launcher, and confirm which process to stop.",
+    "film.english": "English audio · CC",
+    "film.watch": "Watch",
+    "film.close": "Close",
     "meta.title": "Portreaper · Reap zombie processes off your ports",
     "meta.description":
       "Portreaper — a macOS / Windows desktop tray app that finds processes holding TCP ports and precisely identifies and reaps orphaned dev-server zombies.",
@@ -112,7 +125,7 @@ window.I18N = {
     "hero.tagline": "Reap the zombies squatting on your ports.",
     "hero.sub":
       "See who's holding a port, trace who launched it, then terminate the orphaned dev-servers whose parent shell died but are still squatting on the port.",
-    "hero.allReleases": "All releases →",
+    "hero.allReleases": "All releases",
 
     "dl.macArm": "Apple Silicon · .dmg",
     "dl.macIntel": "Intel · .dmg",

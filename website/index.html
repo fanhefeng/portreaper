@@ -36,7 +36,7 @@
     />
     <meta name="twitter:image" content="https://fanhefeng.github.io/portreaper/assets/og.png" />
 
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=english-films-20261203" />
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="a11y.skip">跳到主要内容</a>
@@ -81,7 +81,37 @@
               找出谁在占用端口，看清是谁拉起的，然后一键终结那些父进程已死、却还赖在端口上的孤儿
               dev-server。
             </p>
+          </div>
 
+          <a
+            class="film-entry film-entry--launch"
+            href="./assets/films/launch-wide.mp4"
+            data-film="launch"
+            aria-labelledby="launch-title launch-watch"
+          >
+            <picture>
+              <source media="(max-width: 600px)" srcset="./assets/films/launch-tall.jpg" />
+              <img
+                src="./assets/films/launch-wide.jpg"
+                alt=""
+                width="960"
+                height="540"
+                fetchpriority="high"
+              />
+            </picture>
+            <span class="film-description">
+              <strong id="launch-title" class="film-title" data-i18n="film.launch">发布短片</strong>
+
+              <span class="film-meta"
+                ><span data-i18n="film.english">英语 · 英文字幕</span>
+                <span aria-hidden="true">/</span> <span class="film-wide-length">0:24</span
+                ><span class="film-tall-length">0:15</span></span
+              >
+              <span id="launch-watch" class="film-watch" data-i18n="film.watch">播放</span>
+            </span>
+          </a>
+
+          <div class="hero__actions">
             <div class="downloads" id="downloads">
               <a
                 class="dl-btn"
@@ -119,14 +149,9 @@
                 href="https://github.com/fanhefeng/portreaper/releases"
                 rel="noopener"
                 data-i18n="hero.allReleases"
-                >查看全部版本 →</a
+                >查看全部版本</a
               >
             </p>
-          </div>
-
-          <div class="hero__visual" aria-hidden="true">
-            <div class="hero__glow"></div>
-            <img class="hero__mark" src="./assets/mark.svg" alt="" />
           </div>
         </div>
       </section>
@@ -254,6 +279,36 @@
           <p class="section-lead" data-i18n="features.lead">
             核心价值是僵尸识别和启动链 —— 帮你分清「正在干活的进程」和「该被收割的孤魂」。
           </p>
+
+          <a
+            class="film-entry film-entry--demo"
+            href="./assets/films/demo-wide.mp4"
+            data-film="demo"
+            aria-labelledby="demo-title demo-watch"
+          >
+            <picture>
+              <source media="(max-width: 600px)" srcset="./assets/films/demo-tall.jpg" />
+              <img
+                src="./assets/films/demo-wide.jpg"
+                alt=""
+                width="960"
+                height="540"
+                loading="lazy"
+              />
+            </picture>
+            <span class="film-description">
+              <strong id="demo-title" class="film-title" data-i18n="film.demo">产品演示</strong>
+              <span class="film-copy" data-i18n="film.demoSummary"
+                >查看占用 3000 端口的开发进程，检查启动来源，然后确认终止。</span
+              >
+              <span class="film-meta"
+                ><span data-i18n="film.english">英语 · 英文字幕</span>
+                <span aria-hidden="true">/</span> <span class="film-wide-length">0:19</span
+                ><span class="film-tall-length">0:12</span></span
+              >
+              <span id="demo-watch" class="film-watch" data-i18n="film.watch">播放</span>
+            </span>
+          </a>
 
           <div class="feature-grid">
             <article class="feature-card">
@@ -519,7 +574,17 @@
       </div>
     </footer>
 
-    <script src="./i18n.js?v=install-safety-20261114"></script>
-    <script src="./main.js"></script>
+    <dialog id="film-dialog" class="film-dialog" aria-labelledby="film-dialog-title">
+      <div class="film-dialog__bar">
+        <h2 id="film-dialog-title" class="film-title"></h2>
+        <form method="dialog">
+          <button class="film-close" type="submit" autofocus data-i18n="film.close">关闭</button>
+        </form>
+      </div>
+      <div id="film-player"></div>
+    </dialog>
+
+    <script src="./i18n.js?v=install-safety-20261114&amp;media=english-films-20261203"></script>
+    <script src="./main.js?v=english-films-20261203"></script>
   </body>
 </html>

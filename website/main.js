@@ -261,6 +261,84 @@
     }
   }
 
+  /* ───── Product films ───── */
+
+  function bindFilms() {
+    var dialog = document.getElementById("film-dialog");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    var player = document.getElementById("film-player");
+    var dialogTitle = document.getElementById("film-dialog-title");
+    var opener = null;
+    var activeVideo = null;
+    var narrow = window.matchMedia("(max-width: 600px)");
+
+    document.querySelectorAll("[data-film]").forEach(function (link) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)
+          return;
+        event.preventDefault();
+        opener = link;
+        var title = link.querySelector(".film-title").textContent;
+        var base = "./assets/films/" + link.dataset.film + (narrow.matches ? "-tall" : "-wide");
+        dialogTitle.textContent = title;
+        var video = document.createElement("video");
+        video.setAttribute("aria-labelledby", "film-dialog-title");
+        video.controls = true;
+        video.playsInline = true;
+        video.poster = base + ".jpg";
+        video.src = base + ".mp4";
+        // Safari can expose the embedded English track. Chromium uses the sidecar WebVTT.
+        video.addEventListener(
+          "loadedmetadata",
+          function () {
+            var embedded = Array.from(video.textTracks).some(function (track) {
+              return track.kind === "captions" || track.kind === "subtitles";
+            });
+            if (embedded) return;
+            var track = document.createElement("track");
+            track.kind = "captions";
+            track.srclang = "en";
+            track.label = "English";
+            track.default = true;
+            track.src = base + ".vtt";
+            video.appendChild(track);
+          },
+          { once: true },
+        );
+        activeVideo = video;
+        player.appendChild(video);
+        dialog.classList.toggle("film-dialog--tall", narrow.matches);
+        dialog.showModal();
+        video.play().catch(function () {
+          // Users can start playback with the native controls after a browser policy interruption.
+        });
+      });
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target !== dialog) return;
+      var bounds = dialog.getBoundingClientRect();
+      if (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      )
+        dialog.close();
+    });
+    dialog.addEventListener("close", function () {
+      if (activeVideo) {
+        activeVideo.pause();
+        activeVideo.removeAttribute("src");
+        activeVideo.load();
+        player.replaceChildren();
+        activeVideo = null;
+      }
+      if (opener) opener.focus({ preventScroll: true });
+      opener = null;
+    });
+  }
+
   /* ───── Init ───── */
 
   function init() {
@@ -269,6 +347,7 @@
     highlightDownload();
     bindTabs();
     bindCopy();
+    bindFilms();
     fetchVersion();
   }
 

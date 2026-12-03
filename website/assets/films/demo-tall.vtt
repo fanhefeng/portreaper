@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00.160 --> 00:03.320
+Closed the terminal. Why is
+that port still busy?
+
+00:03.710 --> 00:07.102
+Find the process holding port
+3000.
+
+00:07.380 --> 00:10.199
+Check what started it before
+you stop it.
