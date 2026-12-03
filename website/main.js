@@ -291,54 +291,206 @@
 
   function bindFilms() {
     var dialog = document.getElementById("film-dialog");
-    if (!dialog || typeof dialog.showModal !== "function") return;
-    var player = document.getElementById("film-player");
-    var dialogTitle = document.getElementById("film-dialog-title");
-    var opener = null;
-    var activeVideo = null;
+    var links = document.querySelectorAll("[data-film]");
     var narrow = window.matchMedia("(max-width: 600px)");
+    function setSources() {
+      links.forEach(function (link) {
+        link.href =
+          "./assets/films/" + link.dataset.film + (narrow.matches ? "-tall" : "-wide") + ".mp4";
+      });
+    }
+    setSources();
+    narrow.addEventListener("change", setSources);
+    if (!dialog || typeof dialog.showModal !== "function") return;
 
-    document.querySelectorAll("[data-film]").forEach(function (link) {
+    var shell = dialog.querySelector(".film-shell");
+    var video = shell.querySelector("video");
+    var controls = shell.querySelector(".film-controls");
+    var title = document.getElementById("film-dialog-title");
+    var seek = document.getElementById("film-progress");
+    var now = document.getElementById("film-now");
+    var total = document.getElementById("film-total");
+    var play = document.getElementById("film-play");
+    var sound = document.getElementById("film-sound");
+    var captions = document.getElementById("film-cc");
+    var full = document.getElementById("film-fs");
+    var error = shell.querySelector(".film-error");
+    var opener = null;
+    var dragging = false;
+    var captionsWanted = true;
+    var captionTrack = null;
+
+    function clock(seconds) {
+      var whole = Math.floor(seconds || 0);
+      return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+    }
+    function describe(button, name) {
+      button.title = name;
+      button.setAttribute("aria-label", name);
+    }
+    function syncTime() {
+      if (!opener) return;
+      var duration = Number.isFinite(video.duration) ? video.duration : 0;
+      var current = dragging ? Number(seek.value) : video.currentTime;
+      seek.disabled = duration <= 0;
+      seek.max = duration || 1;
+      if (!dragging) seek.value = current;
+      seek.style.setProperty("--elapsed", (duration ? (current / duration) * 100 : 0) + "%");
+      now.textContent = clock(current);
+      total.textContent = clock(duration);
+      seek.setAttribute("aria-valuetext", now.textContent + " / " + total.textContent);
+    }
+    function syncButtons() {
+      var playing = !video.paused && !video.ended;
+      describe(play, playing ? t("film.pause") : t("film.play"));
+      play.classList.toggle("is-playing", playing);
+      describe(sound, t("film.mute"));
+      sound.setAttribute("aria-pressed", String(video.muted));
+      describe(captions, t("film.captions"));
+      captions.disabled = !captionTrack;
+      captions.setAttribute("aria-pressed", String(captionTrack?.mode === "showing"));
+      describe(
+        full,
+        document.fullscreenElement === shell ? t("film.exitFullscreen") : t("film.fullscreen"),
+      );
+    }
+    function syncCaptions() {
+      if (!opener || !captionTrack) return;
+      // WebKit can replace its automatic track selection when in-band tracks arrive after metadata.
+      if (video.controls || video.webkitDisplayingFullscreen) {
+        captionsWanted = captionTrack.mode === "showing";
+      } else {
+        for (var track of video.textTracks) {
+          if (track.kind !== "captions" && track.kind !== "subtitles") continue;
+          var mode = track === captionTrack && captionsWanted ? "showing" : "disabled";
+          if (track.mode !== mode) track.mode = mode;
+        }
+      }
+      syncButtons();
+    }
+    function start() {
+      video.play().catch(syncButtons);
+    }
+    function releaseSeek() {
+      if (!dragging) return;
+      dragging = false;
+      syncTime();
+    }
+    seek.addEventListener("pointerdown", function () {
+      dragging = true;
+    });
+    window.addEventListener("pointerup", releaseSeek);
+    window.addEventListener("pointercancel", releaseSeek);
+    seek.addEventListener("blur", releaseSeek);
+    seek.addEventListener("input", function () {
+      if (seek.disabled) return;
+      video.currentTime = Number(seek.value);
+      syncTime();
+    });
+    seek.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      video.currentTime = Math.max(
+        0,
+        Math.min(video.duration, video.currentTime + (event.key === "ArrowLeft" ? -1 : 1)),
+      );
+      syncTime();
+    });
+    play.addEventListener("click", function () {
+      if (video.paused || video.ended) start();
+      else video.pause();
+      syncButtons();
+    });
+    sound.addEventListener("click", function () {
+      video.muted = !video.muted;
+      syncButtons();
+    });
+    captions.addEventListener("click", function () {
+      if (!captionTrack) return;
+      captionsWanted = !captionsWanted;
+      syncCaptions();
+    });
+    function nativeFullScreen() {
+      if (typeof video.webkitEnterFullscreen === "function") {
+        try {
+          video.webkitEnterFullscreen();
+          return;
+        } catch {
+          /* Use inline native controls. */
+        }
+      }
+      video.controls = true;
+      controls.hidden = true;
+    }
+    full.addEventListener("click", function () {
+      if (document.fullscreenElement === shell) {
+        document.exitFullscreen().catch(syncButtons);
+      } else if (document.fullscreenEnabled && shell.requestFullscreen) {
+        shell.requestFullscreen().catch(nativeFullScreen);
+      } else {
+        nativeFullScreen();
+      }
+    });
+    document.addEventListener("fullscreenchange", syncButtons);
+    ["durationchange", "timeupdate", "seeked"].forEach(function (name) {
+      video.addEventListener(name, syncTime);
+    });
+    ["play", "pause", "ended", "volumechange"].forEach(function (name) {
+      video.addEventListener(name, syncButtons);
+    });
+    video.textTracks.addEventListener("change", syncCaptions);
+    video.textTracks.addEventListener("addtrack", syncCaptions);
+    video.addEventListener("playing", syncCaptions);
+    video.addEventListener("loadedmetadata", function () {
+      if (!opener) return;
+      // Safari exposes the MP4's English track; Chromium uses the sidecar WebVTT.
+      captionTrack = Array.from(video.textTracks).find(function (track) {
+        return (
+          /^(en|eng)(-|$)/i.test(track.language) &&
+          (track.kind === "subtitles" || track.kind === "captions")
+        );
+      });
+      if (!captionTrack) {
+        var sidecar = document.createElement("track");
+        sidecar.kind = "captions";
+        sidecar.srclang = "en";
+        sidecar.label = "English";
+        sidecar.src = video.currentSrc.replace(/\.mp4$/, ".vtt");
+        sidecar.default = captionsWanted;
+        video.appendChild(sidecar);
+        captionTrack = sidecar.track;
+      }
+      syncTime();
+      syncCaptions();
+    });
+    video.addEventListener("error", function () {
+      if (opener) error.hidden = false;
+    });
+
+    links.forEach(function (link) {
       link.setAttribute("aria-haspopup", "dialog");
       link.addEventListener("click", function (event) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)
           return;
         event.preventDefault();
         opener = link;
-        var title = link.querySelector(".film-title").textContent;
-        var base = "./assets/films/" + link.dataset.film + (narrow.matches ? "-tall" : "-wide");
-        dialogTitle.textContent = title;
-        var video = document.createElement("video");
-        video.setAttribute("aria-labelledby", "film-dialog-title");
-        video.controls = true;
-        video.playsInline = true;
-        video.poster = base + ".jpg";
-        video.src = base + ".mp4";
-        // Safari can expose the embedded English track. Chromium uses the sidecar WebVTT.
-        video.addEventListener(
-          "loadedmetadata",
-          function () {
-            var embedded = Array.from(video.textTracks).some(function (track) {
-              return track.kind === "captions" || track.kind === "subtitles";
-            });
-            if (embedded) return;
-            var track = document.createElement("track");
-            track.kind = "captions";
-            track.srclang = "en";
-            track.label = "English";
-            track.default = true;
-            track.src = base + ".vtt";
-            video.appendChild(track);
-          },
-          { once: true },
-        );
-        activeVideo = video;
-        player.appendChild(video);
+        title.textContent =
+          link.dataset.film === "launch" ? t("film.launchTitle") : t("film.demoTitle");
+        video.poster = link.href.replace(/\.mp4$/, ".jpg");
+        video.src = link.href;
+        video.controls = false;
+        controls.hidden = false;
+        error.hidden = true;
+        error.querySelector("a").href = link.href;
+        full.hidden =
+          !(document.fullscreenEnabled && shell.requestFullscreen) &&
+          typeof video.webkitEnterFullscreen !== "function";
         dialog.classList.toggle("film-dialog--tall", narrow.matches);
+        syncTime();
+        syncButtons();
         dialog.showModal();
-        video.play().catch(function () {
-          // Users can start playback with the native controls after a browser policy interruption.
-        });
+        play.focus({ preventScroll: true });
+        start();
       });
     });
     dialog.addEventListener("click", function (event) {
@@ -353,15 +505,18 @@
         dialog.close();
     });
     dialog.addEventListener("close", function () {
-      if (activeVideo) {
-        activeVideo.pause();
-        activeVideo.removeAttribute("src");
-        activeVideo.load();
-        player.replaceChildren();
-        activeVideo = null;
-      }
-      if (opener) opener.focus({ preventScroll: true });
+      if (dialog.open || !opener) return;
+      var trigger = opener;
       opener = null;
+      dragging = false;
+      captionTrack = null;
+      if (document.fullscreenElement === shell) document.exitFullscreen().catch(function () {});
+      video.pause();
+      video.replaceChildren();
+      video.removeAttribute("src");
+      video.removeAttribute("poster");
+      video.load();
+      trigger.focus({ preventScroll: true });
     });
   }
 

@@ -36,7 +36,7 @@
     />
     <meta name="twitter:image" content="https://fanhefeng.github.io/portreaper/assets/og.png" />
 
-    <link rel="stylesheet" href="./styles.css?v=port-inspector-20261203" />
+    <link rel="stylesheet" href="./styles.css?v=film-player-20261203" />
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="a11y.skip">跳到主要内容</a>
@@ -97,12 +97,15 @@
                 <p class="version-line" id="version-line" hidden></p>
               </div>
             </details>
-            <a class="secondary-action" href="./assets/films/launch-wide.mp4" data-film="launch"
-              ><span class="film-title" data-i18n="film.watchLaunch">观看发布短片</span></a
-            >
           </div>
         </div>
-        <figure class="hero-stage">
+        <a
+          class="hero-stage film-entry"
+          data-film="launch"
+          aria-labelledby="launch-label"
+          aria-describedby="inspector-image"
+          href="./assets/films/launch-wide.mp4"
+        >
           <div class="hero-window">
             <picture class="hero-screen">
               <source
@@ -113,13 +116,27 @@
                 width="1600"
                 height="669"
                 src="./assets/preview/inspector-zh.webp"
+                id="inspector-image"
                 fetchpriority="high"
                 data-i18n="hero.screenAlt"
                 alt="Portreaper 中展开的 api-gateway 进程，端口为 3000，原启动程序已退出。"
               />
             </picture>
           </div>
-        </figure>
+          <span class="film-action" id="launch-label">
+            <span class="film-play-mark" aria-hidden="true"
+              ><svg viewBox="0 0 16 16">
+                <path
+                  d="M4 2.4a.7.7 0 0 1 1.1-.6l8 5.6a.7.7 0 0 1 0 1.2l-8 5.6a.7.7 0 0 1-1.1-.6z"
+                /></svg
+            ></span>
+            <strong class="film-title" data-i18n="film.watchLaunch">观看发布短片</strong>
+            <span class="film-duration"
+              ><span class="film-wide-length">0:24</span
+              ><span class="film-tall-length">0:15</span></span
+            >
+          </span></a
+        >
       </section>
 
       <section class="features container" id="features" aria-labelledby="features-title">
@@ -148,10 +165,10 @@
             </div>
           </div>
           <a
-            class="demo-stage"
+            class="demo-stage film-entry"
             href="./assets/films/demo-wide.mp4"
             data-film="demo"
-            aria-labelledby="demo-title"
+            aria-labelledby="demo-label"
           >
             <picture
               ><source media="(max-width: 600px)" srcset="./assets/films/demo-tall.jpg" />
@@ -162,16 +179,20 @@
                 loading="lazy"
                 alt=""
             /></picture>
-            <span class="demo-caption"
-              ><strong class="film-title" id="demo-title" data-i18n="film.watchDemo"
-                >观看产品演示</strong
-              ><span class="demo-meta"
-                ><span data-i18n="film.english">英语 · 英文字幕</span
-                ><span class="film-wide-length"> / 0:19</span
-                ><span class="film-tall-length"> / 0:12</span></span
-              ></span
-            >
-          </a>
+            <span class="film-action" id="demo-label">
+              <span class="film-play-mark" aria-hidden="true"
+                ><svg viewBox="0 0 16 16">
+                  <path
+                    d="M4 2.4a.7.7 0 0 1 1.1-.6l8 5.6a.7.7 0 0 1 0 1.2l-8 5.6a.7.7 0 0 1-1.1-.6z"
+                  /></svg
+              ></span>
+              <strong class="film-title" data-i18n="film.watchDemo">观看产品演示</strong>
+              <span class="film-duration"
+                ><span class="film-wide-length">0:19</span
+                ><span class="film-tall-length">0:12</span></span
+              >
+            </span></a
+          >
         </div>
         <p class="cli-note" data-i18n="features.cli">
           想在终端里使用？<a
@@ -290,16 +311,66 @@
     </footer>
 
     <dialog id="film-dialog" class="film-dialog" aria-labelledby="film-dialog-title">
-      <div class="film-dialog__bar">
-        <h2 id="film-dialog-title" class="film-title"></h2>
-        <form method="dialog">
-          <button class="film-close" type="submit" autofocus data-i18n="film.close">关闭</button>
-        </form>
+      <div class="film-shell">
+        <header class="film-dialog__bar">
+          <h2 id="film-dialog-title"></h2>
+          <form method="dialog">
+            <button class="film-close" type="submit" data-i18n="film.close">关闭</button>
+          </form>
+        </header>
+        <div id="film-player">
+          <video playsinline controls preload="none" aria-labelledby="film-dialog-title"></video>
+        </div>
+        <div class="film-controls" hidden>
+          <input
+            type="range"
+            id="film-progress"
+            min="0"
+            max="1"
+            value="0"
+            step="0.1"
+            data-i18n-aria="film.seek"
+            aria-label="播放进度"
+            disabled
+          />
+          <div class="film-tools">
+            <button type="button" id="film-play" class="film-tool" aria-label="播放">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="play-shape" d="M6 4l14 8-14 8z" />
+                <path class="pause-shape" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+              </svg>
+            </button>
+            <span class="film-time"
+              ><span id="film-now">0:00</span><span class="film-time-slash"> / </span
+              ><span id="film-total">0:00</span></span
+            >
+            <button type="button" id="film-sound" class="film-tool" aria-label="静音">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9h4l5-4v14l-5-4H3z" />
+                <g class="sound-waves">
+                  <path d="M15.5 8.4a5.4 5.4 0 0 1 0 7.2m2.6-10a9.5 9.5 0 0 1 0 12.8" />
+                </g>
+                <path class="sound-off" d="m16 9 6 6m0-6-6 6" />
+              </svg>
+            </button>
+            <button type="button" id="film-cc" class="film-tool" aria-label="英文字幕" disabled>
+              <span aria-hidden="true">CC</span>
+            </button>
+            <button type="button" id="film-fs" class="film-tool" aria-label="全屏">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="film-error" hidden>
+          <span data-i18n="film.unavailable">暂时无法播放。</span>
+          <a href="./assets/films/launch-wide.mp4" data-i18n="film.openFile">打开视频文件</a>
+        </p>
       </div>
-      <div id="film-player"></div>
     </dialog>
 
-    <script src="./i18n.js?v=install-safety-20261114&amp;media=port-inspector-20261203"></script>
-    <script src="./main.js?v=port-inspector-20261203"></script>
+    <script src="./i18n.js?v=install-safety-20261114&amp;media=film-player-20261203"></script>
+    <script src="./main.js?v=film-player-20261203"></script>
   </body>
 </html>
