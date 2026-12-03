@@ -70,6 +70,13 @@
       toggle.setAttribute("aria-label", currentLang === "zh" ? "Switch to English" : "切换到中文");
     }
 
+    var preview = document.querySelector(".hero-screen");
+    if (preview) {
+      preview.querySelector("source").srcset =
+        "./assets/preview/inspector-close-" + currentLang + ".webp";
+      preview.querySelector("img").src = "./assets/preview/inspector-" + currentLang + ".webp";
+    }
+
     // re-render version line in the active language if data is present
     renderVersion();
   }
@@ -110,6 +117,25 @@
       var match = target === "win" ? dl === "win" : dl === "mac-arm" || dl === "mac-x64";
       if (match) btns[i].classList.add("is-recommended");
     }
+  }
+
+  function bindDownloadPicker() {
+    var picker = document.getElementById("downloads");
+    if (!picker) return;
+    var trigger = picker.querySelector("summary");
+    document.addEventListener("click", function (event) {
+      if (picker.open && !picker.contains(event.target)) picker.open = false;
+    });
+    picker.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && picker.open) {
+        event.preventDefault();
+        picker.open = false;
+        trigger.focus();
+      }
+    });
+    picker.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
+    });
   }
 
   /* ───── Latest release version (graceful) ───── */
@@ -345,6 +371,7 @@
     applyLang(currentLang);
     bindLangToggle();
     highlightDownload();
+    bindDownloadPicker();
     bindTabs();
     bindCopy();
     bindFilms();
