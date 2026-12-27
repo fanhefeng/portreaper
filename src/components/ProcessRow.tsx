@@ -8,6 +8,7 @@ import {
   formatUptime,
   hasBusySubtree,
   primaryReason,
+  sweepableEntries,
   type Os,
   type ProcessEntry,
 } from "../model";
@@ -21,6 +22,7 @@ export type RowShared = {
   lang: Lang;
   killingPids: ReadonlySet<number>;
   sweeping: boolean;
+  stale: boolean;
   onAskKill: (e: ProcessEntry, force: boolean) => void;
   onToggleWhitelist: (e: ProcessEntry) => void;
   onOpenPort: (port: number) => void;
@@ -65,6 +67,7 @@ function RowImpl({ e, expanded, shared }: RowProps) {
     lang,
     killingPids,
     sweeping,
+    stale,
     onAskKill,
     onToggleWhitelist,
     onOpenPort,
@@ -103,7 +106,8 @@ function RowImpl({ e, expanded, shared }: RowProps) {
   const morePorts = e.ports.length - shownPorts.length;
   // 清扫进行中禁用全部行内终止按钮（评审发现）：批量循环正逐个 kill，
   // 此时对同一进程发起第二次 kill 只会制造一条多余的失败横幅
-  const killing = killingPids.has(e.pid) || sweeping;
+  const killing = killingPids.has(e.pid) || sweeping || stale || e.start_unix == null;
+  const actionable = sweepableEntries([e]).length === 1;
   // ★/☆ 字形不构成可用的读屏按钮名（会读作 "black star"）——
   // aria-label 与 title 同源，收藏/取消收藏的动作语义跟随语言（评审发现）
   const starTip = e.is_whitelisted ? t("star.remove.tip") : t("star.add.tip");
@@ -153,6 +157,7 @@ function RowImpl({ e, expanded, shared }: RowProps) {
                 {nameSub}
               </span>
             )}
+            <span className="row-pid mono">PID {e.pid}</span>
             <span className="row-ports mono">
               {e.ports.length === 0 ? (
                 // 孤儿进程不监听端口：用徽标占位，避免端口列空白让人误以为数据缺失
@@ -236,7 +241,7 @@ function RowImpl({ e, expanded, shared }: RowProps) {
           {os === "macos" && (
             <>
               <button
-                className={`btn-act btn-kill ${e.is_zombie_suspect ? "primary" : ""}`}
+                className={`btn-act btn-kill ${actionable ? "primary" : ""}`}
                 onClick={() => onAskKill(e, false)}
                 disabled={killing}
                 title={t("kill.btn.tip")}
@@ -255,7 +260,7 @@ function RowImpl({ e, expanded, shared }: RowProps) {
           )}
           {os === "windows" && (
             <button
-              className={`btn-act btn-kill ${e.is_zombie_suspect ? "primary" : ""}`}
+              className={`btn-act btn-kill ${actionable ? "primary" : ""}`}
               onClick={() => onAskKill(e, true)}
               disabled={killing}
               title={t("kill.terminate.tip")}
@@ -264,6 +269,7 @@ function RowImpl({ e, expanded, shared }: RowProps) {
             </button>
           )}
           <button
+            disabled={sweeping || stale}
             className={`btn-act btn-star ${e.is_whitelisted ? "active" : ""}`}
             onClick={() => onToggleWhitelist(e)}
             title={starTip}

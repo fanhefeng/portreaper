@@ -108,18 +108,15 @@
         >
           <div class="hero-window">
             <picture class="hero-screen">
-              <source
-                media="(max-width: 600px)"
-                srcset="./assets/preview/inspector-close-zh.webp"
-              />
+              <source media="(max-width: 600px)" srcset="./assets/preview/native-close-zh.webp" />
               <img
-                width="1600"
-                height="669"
-                src="./assets/preview/inspector-zh.webp"
+                width="1280"
+                height="700"
+                src="./assets/preview/native-zh.webp"
                 id="inspector-image"
                 fetchpriority="high"
                 data-i18n="hero.screenAlt"
-                alt="Portreaper 中展开的 api-gateway 进程，端口为 3000，原启动程序已退出。"
+                alt="Portreaper 新版界面，使用模拟进程展示可清理、待核查、正常监听与展开的判定证据。"
               />
             </picture>
           </div>
@@ -130,7 +127,7 @@
                   d="M4 2.4a.7.7 0 0 1 1.1-.6l8 5.6a.7.7 0 0 1 0 1.2l-8 5.6a.7.7 0 0 1-1.1-.6z"
                 /></svg
             ></span>
-            <strong class="film-title" data-i18n="film.watchLaunch">观看发布短片</strong>
+            <strong class="film-title" data-i18n="film.watchLaunch">观看早期发布短片</strong>
             <span class="film-duration"
               ><span class="film-wide-length">0:24</span
               ><span class="film-tall-length">0:15</span></span
@@ -138,6 +135,10 @@
           </span></a
         >
       </section>
+
+      <p class="preview-caption container" data-i18n="hero.previewCaption">
+        新版界面预览 · 编译后的应用界面（示例进程），短片录制于早期版本。
+      </p>
 
       <section class="features container" id="features" aria-labelledby="features-title">
         <h2 class="section-title" id="features-title" data-i18n="features.title">
@@ -154,13 +155,13 @@
             <div>
               <h3 data-i18n="features.cleanupTitle">有选择地清理</h3>
               <p data-i18n="features.cleanupBody">
-                按置信度筛选残留进程；收藏的进程及受管理的服务会被排除。
+                清楚区分可清理与待核查进程。批量确认后重新核对原有进程身份和清理条件，绝不自动增加目标。
               </p>
             </div>
             <div>
               <h3 data-i18n="features.verifyTitle">确认端口已释放</h3>
               <p data-i18n="features.verifyBody">
-                发送终止信号后再次检查。进程若仍在运行，可以查看结果并决定下一步。
+                发送终止信号后再次检查。最新扫描失败时明确标记旧数据，刷新后再决定下一步。
               </p>
             </div>
           </div>

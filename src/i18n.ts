@@ -23,6 +23,17 @@ const zh = {
 
   // ---- sections ----
   // 注意三层词汇不撞车：标签页「可疑」› 分区「可疑进程」› 行内判定「确认僵尸/疑似僵尸/存疑」
+  "section.actionable": "可清理",
+  "section.actionable.sub": "确认与疑似 · 终止前核对身份",
+  "section.review": "待核查",
+  "section.review.sub": "不参与一键清理",
+  "scan.refresh": "刷新",
+  "scan.refreshing": "刷新中…",
+  "scan.stale": "最新扫描失败，以下仅为上次结果。请刷新后再处理进程。",
+  "scan.staleShort": "上次扫描失败 · 数据可能过期",
+  "error.reviewStale": "最新扫描失败，未发送终止信号。请刷新后再确认。",
+  "error.batchReviewChanged":
+    "清理前核对未通过：进程已变化或扫描失败，未终止任何进程。请刷新并重新确认。",
   "section.suspects": "可疑进程",
   "section.suspects.sub": "来源已退出、同项目重复启动，或已脱离父进程的残留进程",
   "section.healthy": "正常监听",
@@ -132,8 +143,8 @@ const zh = {
   "detail.whyNot": "为什么不是僵尸",
   // 处置建议（safe.* 键族）：措辞锚定清扫策略，见 model.ts safeVerdict
   "detail.safe": "能否清理",
-  "safe.yes": "可以 —— 已无人认领；一键清扫也会清它",
-  "safe.weak": "谨慎 —— 证据较弱，清扫永不会碰它；动手前先看看命令",
+  "safe.yes": "符合一键清理条件，终止前仍需核对身份",
+  "safe.weak": "需核查 —— 不参与一键清理；确认命令和身份后再决定",
   "safe.duplicate": "由你判断 —— 只有你知道正在用哪个实例；永不自动清扫",
   "safe.healthy": "不建议 —— 它有活着的启动者",
   "safe.starred": "已被你收藏豁免 —— 清扫与计数都会跳过它",
@@ -265,7 +276,8 @@ const zh = {
   "batch.procs": "进程",
   "batch.more": "… 还有 {n} 个",
   "batch.scrollHint": "共 {n} 个，可滚动查看全部",
-  "batch.scope.note": "仅清扫「确认僵尸」与「疑似僵尸」级别；「存疑」需逐个手动处理",
+  "batch.scope.note":
+    "仅清扫身份可核对的「确认僵尸」与「疑似僵尸」；不纳入存疑、重复、收藏或缺少身份的进程。确认后会再扫描并核对原目标。",
   "batch.cancel": "取消",
   "batch.confirm": "全部终止",
 
@@ -351,12 +363,24 @@ export function stateKey(state: string): I18nKey | null {
 const en: Record<I18nKey, string> = {
   "search.placeholder": "Search port / PID / app / launcher",
   "filter.all": "All",
-  "filter.suspect": "Zombies",
+  "filter.suspect": "Suspects",
   "filter.whitelist": "Starred",
   "sweep.button": "Clean up",
   "sweep.sweeping": "Cleaning…",
   "sweep.title": "Batch-terminate 'Zombie' and 'Likely zombie' rows ('Possible' is never swept)",
 
+  "section.actionable": "Eligible for cleanup",
+  "section.actionable.sub": "Confirmed and likely · identity checked before termination",
+  "section.review": "Needs review",
+  "section.review.sub": "Excluded from batch cleanup",
+  "scan.refresh": "Refresh",
+  "scan.refreshing": "Refreshing…",
+  "scan.stale": "The latest scan failed. These are previous results; refresh before acting.",
+  "scan.staleShort": "Scan failed · previous results",
+  "error.reviewStale":
+    "The latest scan failed. No termination signal sent. Refresh and review again.",
+  "error.batchReviewChanged":
+    "Review changed or scan failed. No processes terminated. Refresh and review again.",
   "section.suspects": "Suspects",
   "section.suspects.sub": "Launcher exited, a duplicate instance, or detached from its parent",
   "section.healthy": "Healthy listeners",
@@ -455,8 +479,8 @@ const en: Record<I18nKey, string> = {
   "detail.evidence": "Why flagged",
   "detail.whyNot": "Why not a zombie",
   "detail.safe": "Safe to clean up",
-  "safe.yes": "Yes — nothing owns it any more; one-click sweep removes it too",
-  "safe.weak": "Careful — evidence is weak, the sweep never touches it; check the command first",
+  "safe.yes": "Eligible for batch cleanup; identity must still be checked",
+  "safe.weak": "Review needed — excluded from batch cleanup; verify command and identity first",
   "safe.duplicate": "Your call — only you know which copy is in use; never swept automatically",
   "safe.healthy": "Not recommended — it has a live owner",
   "safe.starred": "Exempt by your star — sweep and counts skip it",
@@ -584,7 +608,7 @@ const en: Record<I18nKey, string> = {
   "batch.more": "… and {n} more",
   "batch.scrollHint": "{n} in total — scroll to see them all",
   "batch.scope.note":
-    "Only 'Zombie' and 'Likely zombie' rows are swept; handle 'Possible' entries individually",
+    "Only confirmed and likely rows with known identity are swept. Possible, duplicate, starred and unknown-identity rows are excluded. After confirmation the original targets are scanned and checked again.",
   "batch.cancel": "Cancel",
   "batch.confirm": "Terminate all",
 

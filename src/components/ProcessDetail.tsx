@@ -44,8 +44,10 @@ export function ProcessDetail({ e, os, id }: { e: ProcessEntry; os: Os | null; i
   // 启动链：根（顶端 App / 系统）在前，依次到直接父进程，最后是进程本身
   const chainTopDown = [...e.parent_chain].reverse();
 
+  const hasEvidence = (e.is_zombie_suspect && e.zombie_reasons.length > 0) || exempt.length > 0;
+
   return (
-    <div className="detail" id={id}>
+    <div className={`detail${hasEvidence ? " with-evidence" : ""}`} id={id}>
       <div className="detail-grid">
         <span className="detail-label">{t("detail.command")}</span>
         <span className="detail-value mono selectable">{displayCommand(e)}</span>
@@ -158,33 +160,37 @@ export function ProcessDetail({ e, os, id }: { e: ProcessEntry; os: Os | null; i
         <span className={`detail-value ${SAFE_CLASS[safe]}`}>{t(safeKey(safe))}</span>
       </div>
 
-      {e.is_zombie_suspect && e.zombie_reasons.length > 0 && (
-        <div className="evidence">
-          <div className="evidence-title evidence-title-danger">{t("detail.evidence")}</div>
-          {e.zombie_reasons.map((r) => (
-            <div className="evidence-item" key={r}>
-              <span className="evidence-name">
-                {t(reasonKey(r))}
-                {/* 重复实例的可操作目标（对端 PID）必须在详情里可见（评审发现） */}
-                {r === "duplicate_dev_server" && e.duplicate_of != null && (
-                  <span className="detail-dim"> · PID {e.duplicate_of}</span>
-                )}
-              </span>
-              <span className="evidence-text">{t(reasonTipKey(r))}</span>
+      {hasEvidence && (
+        <div className="evidence-stack">
+          {e.is_zombie_suspect && e.zombie_reasons.length > 0 && (
+            <div className="evidence">
+              <div className="evidence-title evidence-title-danger">{t("detail.evidence")}</div>
+              {e.zombie_reasons.map((r) => (
+                <div className="evidence-item" key={r}>
+                  <span className="evidence-name">
+                    {t(reasonKey(r))}
+                    {/* 重复实例的可操作目标（对端 PID）必须在详情里可见（评审发现） */}
+                    {r === "duplicate_dev_server" && e.duplicate_of != null && (
+                      <span className="detail-dim"> · PID {e.duplicate_of}</span>
+                    )}
+                  </span>
+                  <span className="evidence-text">{t(reasonTipKey(r))}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
+          )}
 
-      {exempt.length > 0 && (
-        <div className="evidence">
-          <div className="evidence-title">{t("detail.whyNot")}</div>
-          {exempt.map((r) => (
-            <div className="evidence-item" key={r}>
-              <span className="evidence-name evidence-name-ok">✓ {t(reasonKey(r))}</span>
-              <span className="evidence-text">{t(reasonTipKey(r))}</span>
+          {exempt.length > 0 && (
+            <div className="evidence">
+              <div className="evidence-title">{t("detail.whyNot")}</div>
+              {exempt.map((r) => (
+                <div className="evidence-item" key={r}>
+                  <span className="evidence-name evidence-name-ok">✓ {t(reasonKey(r))}</span>
+                  <span className="evidence-text">{t(reasonTipKey(r))}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       )}
     </div>

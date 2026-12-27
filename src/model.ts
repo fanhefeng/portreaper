@@ -64,7 +64,38 @@ const SWEEPABLE: ReadonlySet<Confidence> = new Set(["confirmed", "likely"]);
 /** 会被一键清扫覆盖的行（嫌疑 + 置信层级达标）—— 托盘计数与清扫列表共用，
  *  避免两处各写一遍同一过滤条件而漂移（评审发现）。 */
 export function sweepableEntries(entries: ProcessEntry[]): ProcessEntry[] {
-  return entries.filter((e) => e.is_zombie_suspect && SWEEPABLE.has(e.confidence));
+  return entries.filter(
+    (e) =>
+      e.is_zombie_suspect &&
+      !e.is_whitelisted &&
+      e.duplicate_of == null &&
+      e.start_unix != null &&
+      SWEEPABLE.has(e.confidence),
+  );
+}
+
+/** Batch confirmation is tied to the reviewed identities and classifications.
+ * A successful fresh scan is required; never silently add, remove, or replace a target.
+ * The engine performs its own identity check immediately before signaling. */
+export function batchMatchesReview(reviewed: ProcessEntry[], fresh: ProcessEntry[]): boolean {
+  const eligible = sweepableEntries(fresh);
+  return (
+    reviewed.length > 0 &&
+    reviewed.every(
+      (target) =>
+        target.start_unix != null &&
+        eligible.some(
+          (row) =>
+            row.start_unix != null &&
+            isSameProcess(row, target.pid, target.start_unix) &&
+            row.confidence === target.confidence &&
+            displayCommand(row) === displayCommand(target) &&
+            row.whitelist_key === target.whitelist_key &&
+            row.ports.length === target.ports.length &&
+            target.ports.every((port) => row.ports.includes(port)),
+        ),
+    )
+  );
 }
 
 /** 「能否清理」五档 —— 详情面板的处置建议（safe.* 键族，与 Raycast 扩展的
@@ -77,7 +108,7 @@ export function safeVerdict(e: ProcessEntry): SafeVerdict {
   if (e.is_whitelisted) return "starred";
   if (!e.is_zombie_suspect) return "healthy";
   if (e.duplicate_of != null) return "duplicate";
-  return SWEEPABLE.has(e.confidence) ? "yes" : "weak";
+  return sweepableEntries([e]).length === 1 ? "yes" : "weak";
 }
 
 /** start_unix → 本地化的绝对启动时间（「已运行 2h」回答跑了多久，这里回答

@@ -5,6 +5,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useI18n } from "./i18n";
 import {
   ACTION_TIMEOUT_MS,
+  batchMatchesReview,
   displayCommand,
   isSameProcess,
   killErrorCode,
@@ -88,6 +89,7 @@ function App() {
   );
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
   // 错误分两路（评审发现）：扫描错误由下一次成功轮询自动清除（自愈语义，useScan 负责）；
   // 操作错误（kill / 清扫 / 收藏 / 打开浏览器）只能用户点击关闭 ——
   // 否则 2s 轮询会在用户看清之前把失败原因静默冲掉。
@@ -215,7 +217,18 @@ function App() {
   });
 
   const suspects = filtered.filter((e) => e.is_zombie_suspect);
+  const actionable = sweepableEntries(suspects);
+  const needsReview = suspects.filter((e) => !actionable.includes(e));
   const healthy = filtered.filter((e) => !e.is_zombie_suspect);
+
+  const refreshList = async () => {
+    setRefreshing(true);
+    try {
+      await freshScan();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   // useCallback 化(连同下方 handleToggleWhitelist / handleOpen / toggleExpand):
   // Row 经 memo 缓存,只有当传入的回调引用稳定时 memo 才命中,否则每轮轮询新建的
@@ -297,6 +310,11 @@ function App() {
 
   const doKill = async () => {
     if (!confirm) return;
+    if (!lastScanOk) {
+      setConfirm(null);
+      setActionError({ render: (tr) => tr("error.reviewStale") });
+      return;
+    }
     const { pid, force, startUnix, app_label, command, ports } = confirm;
     setKillingPids((cur) => new Set(cur).add(pid));
     setConfirm(null);
@@ -370,7 +388,7 @@ function App() {
   );
 
   const askKillAllSuspects = () => {
-    if (sweepables.length === 0) return;
+    if (sweepables.length === 0 || !lastScanOk || sweeping || killingPids.size > 0) return;
     rememberTrigger();
     setBatchConfirm(sweepables);
   };
@@ -379,7 +397,7 @@ function App() {
     // targets 是弹窗打开那一刻的清扫快照 —— 与上面 suspects（当前过滤视图的
     // 渲染子集）语义不同，命名刻意区分（评审发现：曾同名遮蔽）。
     const targets = batchConfirm;
-    if (!targets || targets.length === 0) return;
+    if (!targets || targets.length === 0 || sweeping || killingPids.size > 0) return;
     setBatchConfirm(null);
     setSweeping(true);
     // Windows 无 SIGTERM：单一 TerminateProcess 语义（force）
@@ -387,6 +405,11 @@ function App() {
     try {
       await runAction(
         async () => {
+          const current = await freshScan();
+          if (current === null || !batchMatchesReview(targets, current)) {
+            // The reviewed list is invalid. Do not silently skip/reselect targets.
+            throw "BATCH_REVIEW_CHANGED";
+          }
           const failures: BatchFailure[] = [];
           for (const s of targets) {
             try {
@@ -427,6 +450,7 @@ function App() {
           if (failures.length > 0) throw failures;
         },
         (msg, tr) => {
+          if (msg === "BATCH_REVIEW_CHANGED") return tr("error.batchReviewChanged");
           if (Array.isArray(msg)) {
             const fails = msg as BatchFailure[];
             return (
@@ -463,12 +487,23 @@ function App() {
       lang,
       killingPids,
       sweeping,
+      stale: !lastScanOk,
       onAskKill: askKill,
       onToggleWhitelist: handleToggleWhitelist,
       onOpenPort: handleOpen,
       onToggleExpand: toggleExpand,
     }),
-    [os, lang, killingPids, sweeping, askKill, handleToggleWhitelist, handleOpen, toggleExpand],
+    [
+      os,
+      lang,
+      killingPids,
+      sweeping,
+      lastScanOk,
+      askKill,
+      handleToggleWhitelist,
+      handleOpen,
+      toggleExpand,
+    ],
   );
 
   return (
@@ -563,12 +598,20 @@ function App() {
         </div>
 
         <div className="header-right">
+          <button
+            className="btn-refresh"
+            disabled={refreshing || sweeping}
+            onClick={() => void refreshList()}
+            title={t("scan.refresh")}
+          >
+            {refreshing ? t("scan.refreshing") : t("scan.refresh")}
+          </button>
           {sweepables.length > 0 && (
             <button
               className="btn-sweep"
               // 单杀飞行中禁止发起清扫（与「清扫中禁用行内终止」互为镜像）：
               // 清扫快照仍含正被杀的 PID，二次 kill 只会制造多余的失败横幅（评审发现）
-              disabled={sweeping || killingPids.size > 0}
+              disabled={sweeping || killingPids.size > 0 || !lastScanOk}
               onClick={askKillAllSuspects}
               title={t("sweep.title")}
             >
@@ -617,6 +660,7 @@ function App() {
             {os === "macos" && (
               <button
                 className="btn-ghost"
+                disabled={!lastScanOk}
                 onClick={() => {
                   rememberTrigger();
                   // 直接用横幅自带的信息重开确认框，不去 entries 里捞 ——
@@ -643,6 +687,11 @@ function App() {
       </div>
 
       <main className="list">
+        {hasScanned && !lastScanOk && entries.length > 0 && (
+          <p className="stale-list" role="status">
+            {t("scan.stale")}
+          </p>
+        )}
         {/* 空态分四种，此前全部塌缩成一句「没有发现任何监听端口」：
             ① 还没扫完 —— 每次启动的第一帧都会经过这里，宣布「没有端口」是假话；
             ② 首轮扫描失败 —— entries 仍是 []，同一句话会被自信地说出来，
@@ -668,12 +717,21 @@ function App() {
           <div className="empty">{t("empty.noMatch")}</div>
         ) : (
           <>
-            {filter !== "whitelist" && suspects.length > 0 && (
+            {filter !== "whitelist" && actionable.length > 0 && (
               <Section
-                title={t("section.suspects")}
-                sub={t("section.suspects.sub")}
+                title={t("section.actionable")}
+                sub={t("section.actionable.sub")}
                 danger
-                entries={suspects}
+                entries={actionable}
+                expandedPid={expandedPid}
+                shared={shared}
+              />
+            )}
+            {filter !== "whitelist" && needsReview.length > 0 && (
+              <Section
+                title={t("section.review")}
+                sub={t("section.review.sub")}
+                entries={needsReview}
                 expandedPid={expandedPid}
                 shared={shared}
               />
@@ -681,7 +739,7 @@ function App() {
 
             {/* 搜索中不下全局结论：suspects 来自过滤后的子集，机器上可能正有
                 嫌疑进程只是没匹配搜索词 —— 那时说「一切正常」是误导（评审发现） */}
-            {filter !== "whitelist" && !search && suspects.length === 0 && (
+            {filter !== "whitelist" && !search && lastScanOk && suspects.length === 0 && (
               <div className="allclear">
                 <svg
                   viewBox="0 0 24 24"
@@ -721,12 +779,19 @@ function App() {
       </main>
 
       <footer className="footer">
-        <span>
-          {t("footer.status", {
-            procs: entries.length,
-            ports: totalPortCount,
-            secs: settings.scanIntervalSecs,
-          })}
+        <span className="footer-status">
+          {hasScanned && (
+            <span className={lastScanOk ? "scan-dot" : "scan-dot stale"} aria-hidden="true" />
+          )}
+          {!lastScanOk
+            ? t("scan.staleShort")
+            : !hasScanned
+              ? t("empty.scanning")
+              : t("footer.status", {
+                  procs: entries.length,
+                  ports: totalPortCount,
+                  secs: settings.scanIntervalSecs,
+                })}
         </span>
         <span className="footer-right">
           {/* 设置入口与更新/版本同区：footer 是元信息 + 应用级操作的聚集地。 */}

@@ -263,17 +263,17 @@ figure {
   isolation: isolate;
   overflow: hidden;
   width: min(100% - 80px, 1280px);
-  height: clamp(330px, 30.8vw, 445px);
+  height: clamp(360px, 41vw, 570px);
   margin: 44px auto 0;
   border: 1px solid #384039;
   border-radius: 18px;
-  background: linear-gradient(150deg, #26322d, #101813 63%, #202320);
+  background: #191c20;
 }
 .hero-stage::before {
   content: "";
   position: absolute;
   inset: -25% -5%;
-  opacity: 0.38;
+  opacity: 0.14;
   transform: rotate(-8deg) scale(1.12);
   background: url("./assets/preview/switchboard.jpg") center 61%/cover no-repeat;
   filter: saturate(0.48) brightness(0.65);
@@ -297,7 +297,7 @@ figure {
   border-radius: 12px;
   border: 1px solid #536258;
   box-shadow: 0 35px 65px #0009;
-  transform: perspective(1700px) rotateY(-3deg) rotateX(1deg);
+  transform: none;
   transform-origin: 50% 30%;
   background: #0d100e;
 }
@@ -306,6 +306,12 @@ figure {
   display: block;
   width: 100%;
   height: auto;
+}
+.preview-caption {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
 }
 .features,
 .install .container {

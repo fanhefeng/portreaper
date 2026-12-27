@@ -3,8 +3,7 @@
 Design system for the Portreaper app UI (`src/App.css` + `src/App.tsx` + `src/components/`).
 Row / detail-panel markup that consumes these class names lives in
 `src/components/ProcessRow.tsx` and `src/components/ProcessDetail.tsx`.
-Register: product. Color strategy: **Restrained** (tinted dark neutrals, one
-green accent ≤10%, red strictly semantic).
+Register: product. Color strategy: **Restrained** (neutral graphite/paper, small semantic accents).
 
 ## Theme
 
@@ -22,36 +21,15 @@ able to override the OS. Native window chrome follows via the
 **dark**, not system — the light theme was added later, and upgrade users must
 not get reskinned until they opt in.
 
-## Color (OKLCH, defined in `:root` of App.css)
+## Color
 
-Neutrals are tinted toward the brand green hue (h≈165, chroma 0.004–0.008).
-**Every token is declared twice: sRGB hex/rgb first, oklch second** — macOS
-10.15–12.2 WKWebView (Safari < 15.4) cannot parse oklch and would otherwise
-drop every color. Never add a color as a bare oklch literal; add a token with
-both declarations — **and define it in both theme blocks** (bare `:root` dark
-+ `:root[data-theme="light"]`): a token that exists in only one theme renders
-as the other theme's color after a toggle. The table below lists the dark
-values; the light counterparts keep the same hue discipline with accents
-darkened to hold ≥4.5:1 on the light background.
-
-| Token | Value | Role |
-|---|---|---|
-| `--bg` | `oklch(0.16 0.006 165)` | window background |
-| `--bg-elev` | `oklch(0.19 0.007 165)` | header, footer, detail panels |
-| `--surface` | `oklch(0.22 0.008 165)` | inputs, hover rows, segmented control |
-| `--border` | `oklch(0.28 0.008 165)` | hairlines |
-| `--text` | `oklch(0.93 0.005 165)` | primary text |
-| `--text-muted` | `oklch(0.68 0.01 165)` | secondary text |
-| `--text-dim` | `oklch(0.62 0.01 165)` | tertiary/labels (≥4.5:1 on `--bg`; do not darken below WCAG AA) |
-| `--accent` | `oklch(0.72 0.15 165)` | star, all-clear, focus, port hover |
-| `--danger` | `oklch(0.66 0.19 25)` | zombie verdict text tints/borders |
-| `--danger-btn` | `oklch(0.58 0.2 25)` | destructive button fills (white text needs ≥4.5:1) |
-| `--on-danger` | `oklch(0.98 0.005 25)` | text on `--danger-btn` |
-| `--warn` | `oklch(0.76 0.13 80)` | likely tier |
-
-Confidence tiers: confirmed = danger, likely = warn, possible = muted. No
-other hues. Category colors do not exist; categories are plain text in the
-detail panel.
+Neutral graphite and paper: dark window #1E2024, elevated surface #26282D,
+text #ECEDEF, secondary #BDC0C7; light window #F3F3F4, content #FFFFFF,
+text #202124, secondary #53575F. Green is reserved for focus, star and
+all-clear; muted red is confirmed/destructive; amber is likely/warning;
+possible remains neutral. Do not tint entire rows or use gradients as
+decoration. All tokens carry matched sRGB and OKLCH declarations for older
+WKWebView. Explicit light/dark/system controls remain unchanged.
 
 ## Typography
 
@@ -62,13 +40,12 @@ commands. Scale: 11 / 12 / 13 / 15. Weight contrast over size contrast:
 
 ## Layout
 
-- Single-row header (brand · search · segmented filter with counts · sweep ·
-  language). No pill rows.
+- Single-row toolbar (brand · search · segmented filter with counts · refresh · sweep ·
+  language). Inset native-tool surface with thin boundaries; no simulated system chrome. No pill rows.
 - Verdict-grouped list, not a uniform table: "suspects" section first (red
-  section label), then "healthy". With zero suspects, a one-line all-clear
-  note replaces the section.
+  section label), then manual review and healthy listeners. With zero suspects after a successful scan, a one-line all-clear note replaces the section. A failed scan marks previous data stale independently of the dismissible error.
 - Rows are two-line flex rows (~44px): disclosure button · main column
-  (line 1: name + sub + port links; line 2: plain-language description /
+  (line 1: name + sub + PID + port links; line 2: plain-language description /
   verdict story) · coarse uptime · actions. Ellipsis truncation relies on the
   `min-width: 0` chain through `.row-main` and `.row-title`.
 - The disclosure caret is a real `<button>` (keyboard path, `aria-expanded` +
@@ -77,14 +54,14 @@ commands. Scale: 11 / 12 / 13 / 15. Weight contrast over size contrast:
 - Click a row to expand an inline detail panel: full command, exe path, all
   ports, PID/parent, launcher chain, resources, and every classification
   reason with its full explanation as readable text (not tooltips).
-- Footer status bar: process/port counts + auto-refresh note.
+- Footer status bar: current scan counts, rescan interval or explicit last-scan-failed state.
 
 ## Components
 
 - **Story cell**: tier dot + verdict + one plain-language primary reason
   ("确认僵尸 · 启动它的终端已关闭"). Healthy rows show provenance ("Terminal
   启动" / "launchd 托管").
-- **Actions**: hover-revealed on healthy rows, persistent on suspects.
+- **Actions**: persistent at lower emphasis on healthy rows; strong emphasis on focus/hover and eligible candidates.
   macOS = Kill (SIGTERM) + 强杀 (SIGKILL); Windows = single 终止. Star toggles
   whitelist everywhere.
 - **Modals**: only for kill confirmation (destructive). 150–200ms ease-out,

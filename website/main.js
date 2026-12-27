@@ -73,8 +73,8 @@
     var preview = document.querySelector(".hero-screen");
     if (preview) {
       preview.querySelector("source").srcset =
-        "./assets/preview/inspector-close-" + currentLang + ".webp";
-      preview.querySelector("img").src = "./assets/preview/inspector-" + currentLang + ".webp";
+        "./assets/preview/native-close-" + currentLang + ".webp";
+      preview.querySelector("img").src = "./assets/preview/native-" + currentLang + ".webp";
     }
 
     // re-render version line in the active language if data is present

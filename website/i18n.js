@@ -55,15 +55,19 @@ window.I18N = {
     "hero.lead": "找到仍在监听的开发进程，看清是谁启动了它，再释放端口。",
     "hero.download": "下载 Portreaper",
     "dl.win": "实验版 · .exe",
-    "film.watchLaunch": "观看发布短片",
+    "film.watchLaunch": "观看早期发布短片",
     "film.watchDemo": "观看产品演示",
-    "hero.screenAlt": "Portreaper 中展开的 api-gateway 进程，端口为 3000，原启动程序已退出。",
+    "hero.screenAlt":
+      "Portreaper 新版界面，使用模拟进程展示可清理、待核查、正常监听与展开的判定证据。",
+    "hero.previewCaption": "新版界面预览 · 编译后的应用界面（示例进程），短片录制于早期版本。",
     "features.sourceTitle": "追溯启动来源",
     "features.sourceBody": "从端口找到进程，查看父进程与启动链，识别终端关闭后仍在运行的服务。",
     "features.cleanupTitle": "有选择地清理",
-    "features.cleanupBody": "按置信度筛选残留进程；收藏的进程及受管理的服务会被排除。",
+    "features.cleanupBody":
+      "清楚区分可清理与待核查进程。批量确认后重新核对原有进程身份和清理条件，绝不自动增加目标。",
     "features.verifyTitle": "确认端口已释放",
-    "features.verifyBody": "发送终止信号后再次检查。进程若仍在运行，可以查看结果并决定下一步。",
+    "features.verifyBody":
+      "发送终止信号后再次检查。最新扫描失败时明确标记旧数据，刷新后再决定下一步。",
     "features.cli":
       '想在终端里使用？<a href="https://github.com/fanhefeng/portreaper/releases/latest" rel="noopener">Portreaper CLI</a> 使用同一套识别规则和收藏名单。',
   },
@@ -123,19 +127,21 @@ window.I18N = {
       "Find the dev server holding a port, trace its launcher, and stop the right process.",
     "hero.download": "Download Portreaper",
     "dl.win": "Experimental · .exe",
-    "film.watchLaunch": "Watch launch film",
+    "film.watchLaunch": "Watch the original launch film",
     "film.watchDemo": "Watch product demo",
     "hero.screenAlt":
-      "Portreaper shows api-gateway listening on port 3000 after its launcher exited.",
+      "Portreaper redesigned interface showing eligible, review-only and healthy example processes with expanded evidence",
+    "hero.previewCaption":
+      "New interface preview · compiled app UI with example processes. Films show earlier versions.",
     "features.sourceTitle": "Trace the launcher",
     "features.sourceBody":
       "Follow a port to its process and parent. See which server stayed behind after the terminal closed.",
     "features.cleanupTitle": "Choose what to clean up",
     "features.cleanupBody":
-      "Review orphan signals by confidence. Starred processes and managed services are exempt.",
+      "Separate eligible processes from rows requiring review. After batch confirmation, original identities and eligibility are rechecked; new targets are never silently added.",
     "features.verifyTitle": "Verify the stop",
     "features.verifyBody":
-      "Portreaper checks again after sending a signal and reports if the process is still running.",
+      "Check again after signaling. A failed latest scan clearly marks previous results; refresh before deciding what to do next.",
     "features.cli":
       'Prefer the terminal? <a href="https://github.com/fanhefeng/portreaper/releases/latest" rel="noopener">Portreaper CLI</a> uses the same detection engine and whitelist.',
   },

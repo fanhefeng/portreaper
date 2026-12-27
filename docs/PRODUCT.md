@@ -35,9 +35,14 @@ care.
 2. **The zombie list IS the interface.** Suspects are visually segregated from
    healthy listeners; an empty zombie section is a success state worth showing.
 3. **Danger color is a verdict, never decoration.** Red appears only on
-   zombie classifications and kill affordances.
+   confirmed verdicts and destructive affordances. Eligible cleanup candidates
+   and manual-review-only rows are explicitly grouped.
 4. **Never interrupt trust.** Destructive actions always confirm; whitelisted
-   ("starred") processes are never flagged; "Possible" tier is never swept.
+   ("starred") processes are never flagged; "Possible", duplicates, and
+   rows with no identity token are never swept. A fresh successful scan must
+   revalidate the entire reviewed batch; no target can silently replace a
+   different one, and newly discovered rows are never added. Stale results
+   remain clearly marked and destructive actions are disabled until refresh.
 
 ## Anti-references
 

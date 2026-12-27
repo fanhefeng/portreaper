@@ -4,152 +4,120 @@
   box-sizing: border-box;
 }
 
-/* 色板：OKLCH，中性色整体微染品牌色相（h≈165），克制策略 ——
-   绿 accent 只给 收藏/全清/focus/端口悬停；红色只给僵尸判定与 kill。
-   每个 token 先声明 sRGB 回退再用 oklch 覆盖：macOS 10.15–12.2 的
-   WKWebView（Safari < 15.4）不认 oklch，没有回退会导致全部颜色失效。
-
-   主题机制：裸 :root 是深色（历史默认，设置里的「深色」档与未设 data-theme
-   的首帧都落在这里）；浅色整套在下方 :root[data-theme="light"] 块里覆盖。
-   data-theme 由 src/settings.ts 写在 <html> 上（system 档解析 matchMedia）——
-   刻意不用 prefers-color-scheme 媒体查询分支：dark/light 档要能压过 OS。 */
+/* Muted native-tool surfaces. Functional color only. sRGB precedes OKLCH for
+   older WKWebView; keep both themes in sync. Dark remains the upgrade default. */
 :root {
-  /* 纯暗色 UI 必须显式声明，否则滚动条、<input>、选区高亮、文本插入符、
-     UA 默认聚焦环全部按浅色渲染 —— 在深色面板上就是一道道刺眼的白。 */
   color-scheme: dark;
-
-  --bg: #0b0e0d;
-  --bg: oklch(0.16 0.006 165);
-  --bg-elev: #111513;
-  --bg-elev: oklch(0.19 0.007 165);
-  --surface: #171c1a;
-  --surface: oklch(0.22 0.008 165);
-  --surface-2: #1e2321;
-  --surface-2: oklch(0.25 0.008 165);
-  --border: #252a28;
-  --border: oklch(0.28 0.008 165);
-  --border-strong: #343937;
-  --border-strong: oklch(0.34 0.008 165);
-  --text: #e5e9e7;
-  --text: oklch(0.93 0.005 165);
-  --text-muted: #939a97;
-  --text-muted: oklch(0.68 0.01 165);
-  /* 0.62（≈4.6:1 on --bg）：再暗就低于 WCAG AA 小字号阈值（评审发现） */
-  --text-dim: #818885;
-  --text-dim: oklch(0.62 0.01 165);
-
-  --accent: #0bc18d;
-  --accent: oklch(0.72 0.15 165);
-  --accent-soft: rgb(11 193 141 / 0.12);
-  --accent-soft: oklch(0.72 0.15 165 / 0.12);
-  --accent-border-soft: rgb(11 193 141 / 0.25);
-  --accent-border-soft: oklch(0.72 0.15 165 / 0.25);
-  --accent-border: rgb(11 193 141 / 0.4);
-  --accent-border: oklch(0.72 0.15 165 / 0.4);
-  /* accent 实底按钮上的前景（更新弹窗主按钮）——亮绿底须配深色字才够对比 */
-  --on-accent: #06231a;
-  --on-accent: oklch(0.22 0.03 165);
-
-  --danger: #f05653;
-  --danger: oklch(0.66 0.19 25);
-  /* 按钮实底比 --danger 更深：白字需要 ≥4.5:1（评审发现） */
-  --danger-btn: #d73337;
-  --danger-btn: oklch(0.58 0.2 25);
-  --on-danger: #fcf7f7;
-  --on-danger: oklch(0.98 0.005 25);
-  --danger-text: #ff7e76;
-  --danger-text: oklch(0.74 0.16 25);
-  --danger-soft: rgb(240 86 83 / 0.09);
-  --danger-soft: oklch(0.66 0.19 25 / 0.09);
-  --danger-soft-hover: rgb(240 86 83 / 0.14);
-  --danger-soft-hover: oklch(0.66 0.19 25 / 0.14);
-  --danger-border: rgb(240 86 83 / 0.3);
-  --danger-border: oklch(0.66 0.19 25 / 0.3);
-
-  --warn: #dca744;
-  --warn: oklch(0.76 0.13 80);
-  /* .cpu-hot 徽标的软底/描边（曾是就地字面量，浅色主题要求 token 化） */
-  --warn-soft: rgb(220 167 68 / 0.12);
-  --warn-soft: oklch(0.76 0.13 80 / 0.12);
-  --warn-border: rgb(220 167 68 / 0.32);
-  --warn-border: oklch(0.76 0.13 80 / 0.32);
-
-  --backdrop: rgb(2 4 3 / 0.6);
-  --backdrop: oklch(0.1 0.005 165 / 0.6);
-
-  --shadow-modal: 0 24px 60px rgb(0 0 0 / 0.5);
-
+  --bg: #1e2024;
+  --bg: oklch(0.2431 0.0082 264.41);
+  --bg-elev: #26282d;
+  --bg-elev: oklch(0.2769 0.0096 268.32);
+  --surface: #2e3035;
+  --surface: oklch(0.3092 0.0094 268.36);
+  --surface-2: #373a40;
+  --surface-2: oklch(0.3479 0.0112 264.42);
+  --border: #383b41;
+  --border: oklch(0.3517 0.0112 264.42);
+  --border-strong: #575a61;
+  --border-strong: oklch(0.4674 0.0119 267.25);
+  --text: #ecedef;
+  --text: oklch(0.9459 0.0029 264.54);
+  --text-muted: #bdc0c7;
+  --text-muted: oklch(0.8075 0.0104 267.34);
+  --text-dim: #a8adb6;
+  --text-dim: oklch(0.7464 0.0141 262.37);
+  --accent: #92c4a6;
+  --accent: oklch(0.7767 0.0678 158.04);
+  --on-accent: #1d2c23;
+  --on-accent: oklch(0.2764 0.0262 157.82);
+  --danger: #f0a29e;
+  --danger: oklch(0.7874 0.0935 22.65);
+  --danger-btn: #a83e3a;
+  --danger-btn: oklch(0.5109 0.1406 25.51);
+  --on-danger: #ffffff;
+  --on-danger: oklch(1 0 89.88);
+  --danger-text: #f0a29e;
+  --danger-text: oklch(0.7874 0.0935 22.65);
+  --warn: #e4c18a;
+  --warn: oklch(0.8285 0.0817 78.54);
+  --accent-soft: rgb(146 196 166 / 0.09);
+  --accent-soft: oklch(0.7767 0.0678 158.04 / 0.09);
+  --accent-border-soft: rgb(146 196 166 / 0.25);
+  --accent-border-soft: oklch(0.7767 0.0678 158.04 / 0.25);
+  --accent-border: rgb(146 196 166 / 0.4);
+  --accent-border: oklch(0.7767 0.0678 158.04 / 0.4);
+  --danger-soft: rgb(240 162 158 / 0.055);
+  --danger-soft: oklch(0.7874 0.0935 22.65 / 0.055);
+  --danger-soft-hover: rgb(240 162 158 / 0.1);
+  --danger-soft-hover: oklch(0.7874 0.0935 22.65 / 0.1);
+  --danger-border: rgb(240 162 158 / 0.27);
+  --danger-border: oklch(0.7874 0.0935 22.65 / 0.27);
+  --warn-soft: rgb(228 193 138 / 0.09);
+  --warn-soft: oklch(0.8285 0.0817 78.54 / 0.09);
+  --warn-border: rgb(228 193 138 / 0.3);
+  --warn-border: oklch(0.8285 0.0817 78.54 / 0.3);
+  --backdrop: rgb(16 17 20 / 0.62);
+  --backdrop: oklch(0.1779 0.0064 271.04 / 0.62);
+  --shadow-modal: 0 16px 40px rgb(0 0 0 / 0.34);
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", system-ui, sans-serif;
 }
 
-/* ───── 浅色主题（data-theme="light"，见 src/settings.ts） ─────
-   与深色同一套 token 名、同一条 h≈165 微染纪律，逐 token 覆盖：
-   - 明度关系镜像翻转：--bg 是浅灰绿底，--bg-elev 反而更亮（浅色主题里
-     「抬升面」向白走，与深色里向亮走同义）；
-   - accent/danger/warn 全部压暗：深色版的亮值在白底上不足 4.5:1；
-   - --text-dim 0.50：≈4.6:1 on --bg，与深色版同一条 WCAG AA 底线。 */
 :root[data-theme="light"] {
   color-scheme: light;
-
-  --bg: #f0f4f2;
-  --bg: oklch(0.965 0.004 165);
-  --bg-elev: #fbfdfc;
-  --bg-elev: oklch(0.99 0.002 165);
-  --surface: #e4e9e6;
-  --surface: oklch(0.93 0.005 165);
-  --surface-2: #d6dcd9;
-  --surface-2: oklch(0.89 0.006 165);
-  --border: #ccd3cf;
-  --border: oklch(0.87 0.006 165);
-  --border-strong: #aab2ae;
-  --border-strong: oklch(0.78 0.008 165);
-  --text: #232f2a;
-  --text: oklch(0.25 0.01 165);
-  --text-muted: #4d5954;
-  --text-muted: oklch(0.45 0.012 165);
-  --text-dim: #5b6762;
-  --text-dim: oklch(0.5 0.012 165);
-
-  --accent: #0a7d5e;
-  --accent: oklch(0.56 0.13 165);
-  --accent-soft: rgb(10 125 94 / 0.1);
-  --accent-soft: oklch(0.56 0.13 165 / 0.1);
-  --accent-border-soft: rgb(10 125 94 / 0.28);
-  --accent-border-soft: oklch(0.56 0.13 165 / 0.28);
-  --accent-border: rgb(10 125 94 / 0.45);
-  --accent-border: oklch(0.56 0.13 165 / 0.45);
-  --on-accent: #f7fbf9;
-  --on-accent: oklch(0.98 0.003 165);
-
-  --danger: #c23934;
-  --danger: oklch(0.55 0.19 25);
-  --danger-btn: #b92f2c;
-  --danger-btn: oklch(0.53 0.2 25);
-  --on-danger: #fdf7f6;
-  --on-danger: oklch(0.98 0.005 25);
-  --danger-text: #b23a35;
-  --danger-text: oklch(0.52 0.18 25);
-  --danger-soft: rgb(194 57 52 / 0.08);
-  --danger-soft: oklch(0.55 0.19 25 / 0.08);
-  --danger-soft-hover: rgb(194 57 52 / 0.13);
-  --danger-soft-hover: oklch(0.55 0.19 25 / 0.13);
-  --danger-border: rgb(194 57 52 / 0.3);
-  --danger-border: oklch(0.55 0.19 25 / 0.3);
-
-  --warn: #8a6a1e;
-  --warn: oklch(0.55 0.12 80);
-  --warn-soft: rgb(138 106 30 / 0.12);
-  --warn-soft: oklch(0.55 0.12 80 / 0.12);
-  --warn-border: rgb(138 106 30 / 0.35);
-  --warn-border: oklch(0.55 0.12 80 / 0.35);
-
-  --backdrop: rgb(52 60 56 / 0.4);
-  --backdrop: oklch(0.3 0.005 165 / 0.4);
-
-  --shadow-modal: 0 24px 60px rgb(30 40 36 / 0.2);
+  --bg: #f3f3f4;
+  --bg: oklch(0.9644 0.0013 286.38);
+  --bg-elev: #ffffff;
+  --bg-elev: oklch(1 0 89.88);
+  --surface: #eeeff0;
+  --surface: oklch(0.9516 0.0017 247.84);
+  --surface-2: #e0e1e4;
+  --surface-2: oklch(0.9098 0.0042 271.37);
+  --border: #d8d9dd;
+  --border: oklch(0.8857 0.0056 274.96);
+  --border-strong: #aaadb3;
+  --border-strong: oklch(0.747 0.0092 264.51);
+  --text: #202124;
+  --text: oklch(0.2479 0.0058 271.18);
+  --text-muted: #53575f;
+  --text-muted: oklch(0.4561 0.014 264.43);
+  --text-dim: #60646c;
+  --text-dim: oklch(0.5025 0.0136 264.44);
+  --accent: #326849;
+  --accent: oklch(0.4709 0.0772 156.54);
+  --on-accent: #ffffff;
+  --on-accent: oklch(1 0 89.88);
+  --danger: #a73635;
+  --danger: oklch(0.4986 0.1488 24.74);
+  --danger-btn: #a23633;
+  --danger-btn: oklch(0.4897 0.1436 25.54);
+  --on-danger: #ffffff;
+  --on-danger: oklch(1 0 89.88);
+  --danger-text: #9d3231;
+  --danger-text: oklch(0.4761 0.1425 24.8);
+  --warn: #80581b;
+  --warn: oklch(0.4923 0.0915 73.44);
+  --accent-soft: rgb(50 104 73 / 0.09);
+  --accent-soft: oklch(0.4709 0.0772 156.54 / 0.09);
+  --accent-border-soft: rgb(50 104 73 / 0.25);
+  --accent-border-soft: oklch(0.4709 0.0772 156.54 / 0.25);
+  --accent-border: rgb(50 104 73 / 0.4);
+  --accent-border: oklch(0.4709 0.0772 156.54 / 0.4);
+  --danger-soft: rgb(167 54 53 / 0.055);
+  --danger-soft: oklch(0.4986 0.1488 24.74 / 0.055);
+  --danger-soft-hover: rgb(167 54 53 / 0.1);
+  --danger-soft-hover: oklch(0.4986 0.1488 24.74 / 0.1);
+  --danger-border: rgb(167 54 53 / 0.27);
+  --danger-border: oklch(0.4986 0.1488 24.74 / 0.27);
+  --warn-soft: rgb(128 88 27 / 0.09);
+  --warn-soft: oklch(0.4923 0.0915 73.44 / 0.09);
+  --warn-border: rgb(128 88 27 / 0.3);
+  --warn-border: oklch(0.4923 0.0915 73.44 / 0.3);
+  --backdrop: rgb(32 33 36 / 0.42);
+  --backdrop: oklch(0.2479 0.0058 271.18 / 0.42);
+  --shadow-modal: 0 16px 40px rgb(30 32 36 / 0.18);
 }
 
 html,
@@ -198,6 +166,7 @@ button {
   flex-direction: column;
   overflow: hidden;
   background: var(--bg);
+  padding: 8px;
 }
 
 /* ───── Header：单行 品牌 · 搜索 · 筛选 · 清理 · 语言 ───── */
@@ -205,10 +174,11 @@ button {
 .header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 18px;
+  gap: 12px;
+  padding: 11px 14px;
   background: var(--bg-elev);
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
   flex-shrink: 0;
 }
 
@@ -221,9 +191,8 @@ button {
 }
 
 .brand h1 {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.2px;
   color: var(--text);
   margin: 0;
 }
@@ -233,6 +202,7 @@ button {
   display: flex;
   align-items: center;
   flex: 1;
+  min-width: 105px;
   max-width: 360px;
 }
 
@@ -267,8 +237,8 @@ button {
 .filter-tabs {
   display: flex;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
   padding: 2px;
   gap: 2px;
   flex-shrink: 0;
@@ -281,7 +251,7 @@ button {
   background: transparent;
   border: none;
   color: var(--text-muted);
-  padding: 5px 12px;
+  padding: 5px 10px;
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -320,8 +290,27 @@ button {
   margin-inline-start: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   flex-shrink: 0;
+}
+
+.btn-refresh {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-refresh:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-refresh:hover:not(:disabled) {
+  background: var(--surface-2);
 }
 
 .btn-sweep {
@@ -329,7 +318,7 @@ button {
   color: var(--on-danger);
   border: none;
   border-radius: 8px;
-  padding: 7px 16px;
+  padding: 6px 12px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -409,30 +398,39 @@ button {
 .list {
   flex: 1;
   overflow-y: auto;
-  padding-bottom: 8px;
+  padding: 0 8px 8px;
+  background: var(--bg-elev);
+  border-inline: 1px solid var(--border);
+}
+
+.stale-list {
+  margin: 8px 10px;
+  padding: 8px 12px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  border-radius: 6px;
 }
 
 .section-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 16px 18px 8px;
+  padding: 14px 12px 8px;
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--bg);
+  background: var(--bg-elev);
 }
 
 .section-title {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text);
 }
 
 .section-head-danger .section-title {
-  color: var(--danger-text);
+  color: var(--text);
 }
 
 .section-count {
@@ -515,21 +513,22 @@ button {
 /* ───── Row：两行式（名称+端口 / 人话描述），单击展开详情 ───── */
 
 .row-block {
-  margin: 0 10px;
-  border-radius: 10px;
+  margin: 0 4px;
+  border-radius: 7px;
+  border-bottom: 1px solid var(--border);
 }
 
 .row-block.open {
-  background: var(--bg-elev);
-  margin-bottom: 6px;
+  background: var(--surface);
+  margin-bottom: 4px;
 }
 
 .row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 10px 9px 8px;
-  border-radius: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
   cursor: default;
   transition: background 0.12s ease-out;
   outline: none;
@@ -540,11 +539,11 @@ button {
 }
 
 .row-suspect {
-  background: var(--danger-soft);
+  background: transparent;
 }
 
 .row-suspect:hover {
-  background: var(--danger-soft-hover);
+  background: var(--surface);
 }
 
 /* 「存疑」行降为中性底色：它还不是可清理的结论（悬停也中性不泛红，评审发现） */
@@ -579,8 +578,8 @@ button {
 }
 
 .disclosure:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 1.5px var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .disclosure.open {
@@ -620,6 +619,13 @@ button {
   flex-shrink: 1;
 }
 
+.row-pid {
+  color: var(--text-dim);
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .row-ports {
   display: inline-flex;
   align-items: baseline;
@@ -653,12 +659,9 @@ button {
 
 /* 孤儿进程的「无端口」徽标：弱化的描边胶囊，与端口号视觉区分 */
 .port-none {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-dim);
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 1px 5px;
+  padding: 1px 3px;
   white-space: nowrap;
 }
 
@@ -702,6 +705,17 @@ button {
   font-weight: 600;
 }
 
+.verdict::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 1px;
+  margin-inline-end: 6px;
+}
+
 .verdict-confirmed {
   color: var(--danger-text);
 }
@@ -731,8 +745,7 @@ button {
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  opacity: 0;
-  transition: opacity 0.12s ease-out;
+  opacity: 1;
 }
 
 .row:hover .row-actions,
@@ -742,7 +755,7 @@ button {
 }
 
 .btn-act {
-  background: var(--surface-2);
+  background: transparent;
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -768,9 +781,9 @@ button {
 
 /* 僵尸行的「终止」是主按钮：红色实底，所见即所杀 */
 .btn-kill.primary {
-  background: var(--danger-btn);
-  border-color: var(--danger-btn);
-  color: var(--on-danger);
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
   font-weight: 600;
 }
 
@@ -798,18 +811,18 @@ button {
 /* ───── 详情面板（展开后） ───── */
 
 .detail {
-  padding: 4px 14px 14px 30px;
+  padding: 4px 16px 12px 38px;
 }
 
 .detail-grid {
   display: grid;
   grid-template-columns: max-content 1fr;
   column-gap: 18px;
-  row-gap: 7px;
-  padding: 12px 14px;
-  background: var(--surface);
+  row-gap: 4px;
+  padding: 10px 12px;
+  background: var(--bg-elev);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 7px;
 }
 
 .detail-label {
@@ -823,7 +836,7 @@ button {
 .detail-value {
   font-size: 12px;
   color: var(--text);
-  word-break: break-all;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -868,14 +881,32 @@ button {
 
 /* 判定依据 / 为什么不是僵尸：把 tooltip 知识摊开成可读文本 */
 .evidence {
-  margin-top: 10px;
-  padding: 12px 14px;
-  background: var(--surface);
+  padding: 10px 12px;
+  background: var(--bg-elev);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 7px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.evidence-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (min-width: 1120px) {
+  .detail.with-evidence {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+  }
+  .detail.with-evidence .evidence-stack {
+    margin-top: 0;
+  }
 }
 
 .evidence-title {
@@ -934,17 +965,34 @@ button {
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
-  padding: 7px 18px;
-  border-top: 1px solid var(--border);
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
   background: var(--bg-elev);
   color: var(--text-dim);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
 
+.footer-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.scan-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.scan-dot.stale {
+  background: var(--warn);
+}
+
 .footer-version {
   color: var(--text-dim);
-  opacity: 0.75;
   user-select: text;
 }
 
@@ -1400,4 +1448,25 @@ button {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--border-strong);
+}
+
+@media (max-width: 1050px) {
+  .header {
+    gap: 7px;
+  }
+  .filter-tabs button {
+    padding-inline: 7px;
+  }
+  .header-right {
+    gap: 5px;
+  }
+  .row-title {
+    gap: 5px;
+  }
+  .row-name-sub {
+    display: none;
+  }
+  .row-uptime {
+    min-width: auto;
+  }
 }

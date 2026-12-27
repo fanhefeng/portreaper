@@ -229,6 +229,54 @@ describe("error channels", () => {
 });
 
 describe("kill & sweep flow", () => {
+  it.each(["gone", "reused", "reclassified", "starred", "scanFailed"] as const)(
+    "清理确认后目标变化 (%s) 时整批取消、不发送任何信号",
+    async (change) => {
+      let reviewed = false;
+      const original = suspectEntry();
+      route({
+        get_platform: () => "macos",
+        scan_ports: () => {
+          if (!reviewed) return [original];
+          if (change === "scanFailed") throw "scan unavailable";
+          if (change === "gone") return [];
+          if (change === "reused") return [{ ...original, start_unix: 3000 }];
+          if (change === "reclassified") return [{ ...original, confidence: "possible" }];
+          return [{ ...original, is_whitelisted: true }];
+        },
+      });
+      render(<App />);
+      await advance(0);
+      fireEvent.click(screen.getByText(/Clean up \(1\)/));
+      reviewed = true;
+      fireEvent.click(screen.getByText("Terminate all"));
+      await advance(100);
+      expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "kill_process")).toBe(false);
+      expect(screen.getByText(/No processes terminated/)).toBeTruthy();
+    },
+  );
+
+  it("fresh scan arrives with a new suspect: only reviewed identities are terminated", async () => {
+    let reviewed = false;
+    const original = suspectEntry();
+    const newSuspect = suspectEntry({ pid: 5199, ports: [5199] });
+    const kills: number[] = [];
+    route({
+      get_platform: () => "macos",
+      scan_ports: () => (reviewed ? [original, newSuspect] : [original]),
+      kill_process: (args) => {
+        kills.push((args as { pid: number }).pid);
+      },
+    });
+    render(<App />);
+    await advance(0);
+    fireEvent.click(screen.getByText(/Clean up \(1\)/));
+    reviewed = true;
+    fireEvent.click(screen.getByText("Terminate all"));
+    await advance(4000);
+    expect(kills).toEqual([4242]);
+  });
+
   it("批量清扫只含 Confirmed+Likely，失败聚合横幅在轮询后仍可见", async () => {
     const killCalls: number[] = [];
     route({
@@ -377,16 +425,19 @@ describe("kill & sweep flow", () => {
     expect((screen.getAllByText("Kill")[1] as HTMLButtonElement).disabled).toBe(false);
   });
 
-  // 批量清扫的幸存提示挂在**带身份令牌**的那一行上（强杀出口需要它）。
+  // 缺少身份令牌的行不进入清扫：只对经审阅且可重新核对的目标发信号。
   // 此前代码取 survivors[0]，它恰好没有令牌时整条提示连同其余幸存者一起被丢掉 ——
   // 结果正是本轮要消灭的形态：清扫完还剩几行，用户零反馈（评审发现）。
-  it("批量幸存者里第一个没有身份令牌时，提示仍要出现（挂到有令牌的那个上）", async () => {
+  it("没有身份令牌的目标不参与清扫，仍报告已确认目标的幸存提示", async () => {
     const noToken = suspectEntry({ pid: 5001, start_unix: null, ports: [5180] });
     const withToken = suspectEntry({ pid: 5002, ports: [5181] });
+    const kills: number[] = [];
     route({
       get_platform: () => "macos",
-      scan_ports: () => [noToken, withToken], // 两个都扛住了终止
-      kill_process: () => undefined,
+      scan_ports: () => [noToken, withToken],
+      kill_process: (args) => {
+        kills.push((args as { pid: number }).pid);
+      },
     });
     render(<App />);
     await advance(0);
@@ -396,8 +447,8 @@ describe("kill & sweep flow", () => {
     await advance(4000);
 
     expect(screen.getByText(/has not exited/)).toBeTruthy();
-    // 计数覆盖两个幸存者，锚点是带令牌的那个
-    expect(screen.getByText(/5002/)).toBeTruthy();
+    expect(kills).toEqual([5002]);
+    expect(screen.getByText(/PID 5002.*has not exited/)).toBeTruthy();
   });
 
   // 终止后的存活确认（用户报告：「终止了没反应」）。此前三层都把「信号已投递」
@@ -598,6 +649,29 @@ describe("whitelist", () => {
 });
 
 describe("search & filter", () => {
+  it("separates batch-eligible targets from rows needing review, and identifies stale results", async () => {
+    let fail = false;
+    route({
+      get_platform: () => "macos",
+      scan_ports: () => {
+        if (fail) throw "scan down";
+        return [suspectEntry(), suspectEntry({ pid: 5311, confidence: "possible" })];
+      },
+    });
+    render(<App />);
+    await advance(0);
+    expect(screen.getByText("Eligible for cleanup")).toBeTruthy();
+    expect(screen.getByText("Needs review")).toBeTruthy();
+    fail = true;
+    await advance(2100);
+    expect(screen.getByText(/previous results; refresh before acting/)).toBeTruthy();
+    expect((screen.getByText(/Clean up \(1\)/) as HTMLButtonElement).disabled).toBe(true);
+    fail = false;
+    fireEvent.click(screen.getByText("Refresh"));
+    await advance(0);
+    expect(screen.queryByText(/previous results; refresh before acting/)).toBeNull();
+  });
+
   it("「可疑」标签页零嫌疑时显示一切正常，而非「没有匹配项」", async () => {
     route({
       get_platform: () => "macos",
@@ -612,7 +686,7 @@ describe("search & filter", () => {
     render(<App />);
     await advance(0);
 
-    fireEvent.click(screen.getByText("Zombies")); // 切到「可疑」tab
+    fireEvent.click(screen.getByText("Suspects")); // 切到「可疑」tab
     expect(screen.getByText(/All clear/)).toBeTruthy();
     expect(screen.queryByText("No matches")).toBeNull();
   });
